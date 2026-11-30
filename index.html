@@ -230,14 +230,14 @@
 <body class="bg-[#FAF8F5] text-[#18181b] min-h-screen flex flex-col antialiased overflow-x-hidden">
 
   <!-- TOP GLOBAL NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-white border-b border-[#e5dfd3]">
+  <header class="sticky top-0 z-40 bg-white border-b border-[#e5dfd3] w-full max-w-full overflow-x-clip">
     <div class="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 py-2 md:py-0 flex items-center justify-between gap-2 md:gap-4 md:h-16">
 
       <!-- Zone 1 (Left): Brand Logo & Official Identity -->
-      <a href="index.html" class="flex items-center gap-2 sm:gap-3.5 shrink-0 py-1 group">
+      <a href="index.html" class="flex items-center gap-1.5 sm:gap-3.5 min-w-0 shrink py-1 group">
         <img src="public/assets/Main-Logo.png" onerror="this.src='assets/Main-Logo.png'" alt="DaAi Learning Hub Logo" class="h-9 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105">
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <span class="font-black text-sm sm:text-xl tracking-tight text-[#18181b] font-serif">大愛學海</span>
+          <span class="hidden sm:inline font-black text-sm sm:text-xl tracking-tight text-[#18181b] font-serif">大愛學海</span>
           <span class="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black tracking-wide text-white bg-gradient-to-r from-[#1E5E3A] to-[#2C6E49] shadow-xs border border-emerald-700/20 inline-flex items-center gap-1 sm:gap-1.5">
             <span>DaAi Hub</span>
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -364,9 +364,9 @@
       <!-- Zone 4 (Right - Mobile Only): Hamburger Toggle & Compact User Status -->
       <div class="flex md:hidden items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Compact Mobile User Pill (Shown if logged in) -->
-        <div id="mobile-quick-user" class="hidden items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#1E5E3A]">
+        <div id="mobile-quick-user" class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#1E5E3A] max-w-[110px]">
           <span id="mobile-quick-avatar" class="w-5 h-5 rounded-full bg-[#1E5E3A] text-white font-black text-[9px] flex items-center justify-center shrink-0">GD</span>
-          <span id="mobile-quick-name" class="text-[11px] font-extrabold max-w-[65px] truncate text-[#0f172a]">Guru</span>
+          <span id="mobile-quick-name" class="text-[10px] font-extrabold max-w-[60px] truncate text-[#0f172a]">Guru</span>
         </div>
 
         <!-- Language Flag Toggle (Mobile) -->
@@ -3989,22 +3989,32 @@
 
     function updateTeacherUI() {
       if (!currentTeacher) return;
-      const isEn = LotusI18n.getLang() === 'en';
-      let dispName = currentTeacher.name;
+      const isEn = (typeof LotusI18n !== 'undefined' && LotusI18n.getLang() === 'en');
+      let dispName = currentTeacher.name || 'Guru';
       if (dispName === 'Guru Demo' && isEn) dispName = 'Demo Teacher';
       let subj = currentTeacher.subject || '';
       if (/ipa|sains|umum/i.test(subj) && isEn) subj = 'Science & General';
       const school = currentTeacher.school || 'Sekolah Cinta Kasih Tzu Chi';
       const subText = [subj, school].filter(Boolean).join(' • ');
+      const initials = dispName.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'T';
 
-      document.getElementById('teacher-name').textContent = dispName;
-      document.getElementById('teacher-sub').textContent = subText;
+      const tName = document.getElementById('teacher-name');
+      const tSub = document.getElementById('teacher-sub');
+      const tAvatar = document.getElementById('teacher-avatar');
       const ddName = document.getElementById('dash-dropdown-name');
       const ddSub = document.getElementById('dash-dropdown-sub');
+      const bName = document.getElementById('banner-teacher-name');
+      const bSub = document.getElementById('banner-teacher-sub');
+      const bAvatar = document.getElementById('banner-teacher-avatar');
+
+      if (tName) tName.textContent = dispName;
+      if (tSub) tSub.textContent = subText;
+      if (tAvatar) tAvatar.textContent = initials;
       if (ddName) ddName.textContent = dispName;
       if (ddSub) ddSub.textContent = subText;
-      const initials = dispName.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
-      document.getElementById('teacher-avatar').textContent = initials || 'T';
+      if (bName) bName.textContent = dispName;
+      if (bSub) bSub.textContent = subText;
+      if (bAvatar) bAvatar.textContent = initials;
     }
 
     function logoutUser() {
@@ -4174,8 +4184,8 @@
       const teacherAssignments = LotusDB.getTeacherAssignments(currentTeacher.id);
       const allCommunity = LotusDB.getCommunityProjects();
 
-      document.getElementById('badge-projects-count').textContent = allActive.length;
-      document.getElementById('badge-recycle-count').textContent = deletedProjects.length;
+      const projBadge = document.getElementById('badge-projects-count'); if (projBadge) projBadge.textContent = allActive.length;
+      const recBadge = document.getElementById('badge-recycle-count'); if (recBadge) recBadge.textContent = deletedProjects.length;
       const asgBadge = document.getElementById('badge-assignments-count');
       if (asgBadge) asgBadge.textContent = teacherAssignments.filter(a => a.status === 'active').length;
       const commBadge = document.getElementById('badge-community-count');
@@ -8068,6 +8078,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       let student = null;
       try { student = studentRaw ? JSON.parse(studentRaw) : null; } catch(e) {}
 
+      // Desktop Elements
       const authBtns = document.getElementById('portal-auth-buttons');
       const userWrapper = document.getElementById('portal-user-menu-wrapper');
       const avatarEl = document.getElementById('portal-user-avatar');
@@ -8082,20 +8093,47 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       const studentPortalBtn = document.getElementById('portal-student-portal-btn');
       const homeCtaBtn = document.getElementById('home-cta-try-now');
 
+      // Mobile Elements
+      const mobQuickUser = document.getElementById('mobile-quick-user');
+      const mobQuickAvatar = document.getElementById('mobile-quick-avatar');
+      const mobQuickName = document.getElementById('mobile-quick-name');
+      const mobLoggedOut = document.getElementById('mobile-auth-logged-out');
+      const mobLoggedIn = document.getElementById('mobile-auth-logged-in');
+      const mobUserAvatar = document.getElementById('mobile-user-avatar');
+      const mobUserName = document.getElementById('mobile-user-name');
+      const mobUserSub = document.getElementById('mobile-user-sub');
+      const mobSwitchTeacher = document.getElementById('mobile-switch-teacher-btn');
+      const mobStudentPortal = document.getElementById('mobile-student-portal-btn');
+      const mobDashLabel = document.getElementById('mobile-nav-dashboard-label');
+
       if (teacher) {
+        const initials = (typeof getTeacherInitials === 'function') ? getTeacherInitials(teacher.name) : 'GD';
+        const subText = [teacher.subject, teacher.school].filter(Boolean).join(' • ') || 'Sekolah Cinta Kasih Tzu Chi';
+
         if (authBtns) authBtns.classList.add('hidden');
         if (userWrapper) userWrapper.classList.remove('hidden');
         if (dashTab) dashTab.classList.remove('hidden');
         if (loginTab) loginTab.classList.add('hidden');
-        const initials = (typeof getTeacherInitials === 'function') ? getTeacherInitials(teacher.name) : 'GD';
         if (avatarEl) avatarEl.textContent = initials;
         if (nameEl) nameEl.textContent = teacher.name;
         if (ddNameEl) ddNameEl.textContent = teacher.name;
-        if (ddSubEl) ddSubEl.textContent = [teacher.subject, teacher.school].filter(Boolean).join(' • ') || 'Sekolah Cinta Kasih Tzu Chi';
+        if (ddSubEl) ddSubEl.textContent = subText;
         if (dashLabel) dashLabel.textContent = LotusI18n.t('nav.dashboardGuru');
         if (dropDashLabel) dropDashLabel.textContent = LotusI18n.t('nav.dashboardGuru');
         if (switchTeacherBtn) switchTeacherBtn.classList.remove('hidden');
         if (studentPortalBtn) studentPortalBtn.classList.remove('hidden');
+
+        if (mobQuickUser) { mobQuickUser.classList.remove('hidden'); mobQuickUser.classList.add('flex'); }
+        if (mobQuickAvatar) mobQuickAvatar.textContent = initials;
+        if (mobQuickName) mobQuickName.textContent = teacher.name;
+        if (mobLoggedOut) mobLoggedOut.classList.add('hidden');
+        if (mobLoggedIn) mobLoggedIn.classList.remove('hidden');
+        if (mobUserAvatar) mobUserAvatar.textContent = initials;
+        if (mobUserName) mobUserName.textContent = teacher.name;
+        if (mobUserSub) mobUserSub.textContent = subText;
+        if (mobSwitchTeacher) mobSwitchTeacher.classList.remove('hidden');
+        if (mobStudentPortal) mobStudentPortal.classList.remove('hidden');
+        if (mobDashLabel) mobDashLabel.textContent = LotusI18n.t('nav.dashboardGuru');
 
         if (homeCtaBtn) {
           homeCtaBtn.onclick = () => switchPortalTab('dashboard');
@@ -8105,19 +8143,33 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           }
         }
       } else if (student && student.name) {
+        const initial = (student.name[0] || 'M').toUpperCase();
+        const subText = 'Siswa • ' + (student.class || 'Sekolah Cinta Kasih Tzu Chi');
+
         if (authBtns) authBtns.classList.add('hidden');
         if (userWrapper) userWrapper.classList.remove('hidden');
         if (dashTab) dashTab.classList.remove('hidden');
         if (loginTab) loginTab.classList.add('hidden');
-        const initial = (student.name[0] || 'M').toUpperCase();
         if (avatarEl) avatarEl.textContent = initial;
         if (nameEl) nameEl.textContent = student.name;
         if (ddNameEl) ddNameEl.textContent = student.name;
-        if (ddSubEl) ddSubEl.textContent = 'Siswa • ' + (student.class || 'Sekolah Cinta Kasih Tzu Chi');
+        if (ddSubEl) ddSubEl.textContent = subText;
         if (dashLabel) dashLabel.textContent = LotusI18n.t('nav.dashboardMurid');
         if (dropDashLabel) dropDashLabel.textContent = LotusI18n.t('nav.dashboardMurid');
         if (switchTeacherBtn) switchTeacherBtn.classList.add('hidden');
         if (studentPortalBtn) studentPortalBtn.classList.remove('hidden');
+
+        if (mobQuickUser) { mobQuickUser.classList.remove('hidden'); mobQuickUser.classList.add('flex'); }
+        if (mobQuickAvatar) mobQuickAvatar.textContent = initial;
+        if (mobQuickName) mobQuickName.textContent = student.name;
+        if (mobLoggedOut) mobLoggedOut.classList.add('hidden');
+        if (mobLoggedIn) mobLoggedIn.classList.remove('hidden');
+        if (mobUserAvatar) mobUserAvatar.textContent = initial;
+        if (mobUserName) mobUserName.textContent = student.name;
+        if (mobUserSub) mobUserSub.textContent = subText;
+        if (mobSwitchTeacher) mobSwitchTeacher.classList.add('hidden');
+        if (mobStudentPortal) mobStudentPortal.classList.remove('hidden');
+        if (mobDashLabel) mobDashLabel.textContent = LotusI18n.t('nav.dashboardMurid');
 
         if (homeCtaBtn) {
           homeCtaBtn.onclick = () => switchPortalTab('student-dashboard');
@@ -8133,6 +8185,11 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         if (loginTab) loginTab.classList.remove('hidden');
         if (dashLabel) dashLabel.textContent = LotusI18n.t('nav.dashboard');
         if (dropDashLabel) dropDashLabel.textContent = LotusI18n.t('nav.dashboard');
+
+        if (mobQuickUser) { mobQuickUser.classList.add('hidden'); mobQuickUser.classList.remove('flex'); }
+        if (mobLoggedOut) mobLoggedOut.classList.remove('hidden');
+        if (mobLoggedIn) mobLoggedIn.classList.add('hidden');
+        if (mobDashLabel) mobDashLabel.textContent = LotusI18n.t('nav.dashboard');
 
         if (homeCtaBtn) {
           homeCtaBtn.onclick = () => switchPortalTab('login');
@@ -8303,6 +8360,17 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       setTabStyle(tabComm, isComm);
       setTabStyle(tabMedia, isMedia);
       setTabStyle(tabLogin, isLogin);
+
+      function setMobTabStyle(btn, isActive) {
+        if (!btn) return;
+        btn.className = isActive
+          ? 'w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer text-[#1E5E3A] bg-[#EAF5ED] border border-emerald-300'
+          : 'w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer text-[#57534e] hover:bg-[#fcfbf8] border border-transparent';
+      }
+      setMobTabStyle(document.getElementById('mobile-nav-tab-home'), isHome);
+      setMobTabStyle(document.getElementById('mobile-nav-tab-dashboard'), isDash);
+      setMobTabStyle(document.getElementById('mobile-nav-tab-community'), isComm);
+      setMobTabStyle(document.getElementById('mobile-nav-tab-media'), isMedia);
 
       if (valid !== 'player') {
         lastOpenedFromView = valid;
@@ -9044,29 +9112,36 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
 
     async function handleSignInSubmit(e) {
       e.preventDefault();
-      const identifier = document.getElementById('signin-identifier').value.trim();
-      const password = document.getElementById('signin-password').value;
-      const remember = document.getElementById('signin-remember').checked;
+      const form = document.getElementById('form-signin');
+      const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      const identifier = (document.getElementById('signin-identifier')?.value || '').trim();
+      const password = document.getElementById('signin-password')?.value || '';
+      const remember = Boolean(document.getElementById('signin-remember')?.checked);
       const errBox = document.getElementById('signin-error');
       const errText = document.getElementById('signin-error-text');
 
       if (!identifier || !password) {
-        errText.textContent = LotusI18n.t('login.errMissing');
-        errBox.classList.remove('hidden');
+        if (errText) errText.textContent = LotusI18n.t('login.errMissing');
+        if (errBox) errBox.classList.remove('hidden');
         return;
       }
 
+      if (errBox) errBox.classList.add('hidden');
+
       // Admin Panel Access (Username: admin, Password: admin)
       if (identifier.toLowerCase() === 'admin' && password === 'admin') {
-        errBox.classList.add('hidden');
         openAdminModal();
         return;
       }
 
-      const res = await LotusDB.authenticateTeacherAsync(identifier, password, remember);
-      if (res.success) {
-        errBox.classList.add('hidden');
-        // Single Active Role: clear student profile and active navigation
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>⏳</span><span>' + (LotusI18n.getLang() === 'id' ? 'Sedang masuk...' : 'Signing in...') + '</span>';
+      }
+
+      const completeTeacherLogin = () => {
         try {
           localStorage.removeItem('lotus_active_navigation');
           sessionStorage.removeItem('lotus_active_navigation');
@@ -9076,40 +9151,86 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         _activeStudentProfile = null;
         if (typeof window !== 'undefined') window._activeStudentProfile = null;
         currentTeacher = LotusDB.getCurrentTeacherStrict();
+        if (typeof window !== 'undefined') window.currentTeacher = currentTeacher;
+        closeMobileNav();
         updateTeacherUI();
         updatePortalAuthNav();
+        renderLoginBanner();
         switchPortalTab('dashboard');
-      } else {
-        // Try authenticating as Student
-        let studentRes = null;
-        if (typeof LotusDB !== 'undefined' && typeof LotusDB.authenticateStudentAsync === 'function') {
-          studentRes = await LotusDB.authenticateStudentAsync(identifier, password, remember);
-        } else if (typeof LotusDB !== 'undefined' && typeof LotusDB.authenticateStudent === 'function') {
-          studentRes = LotusDB.authenticateStudent(identifier, password, remember);
-        }
+      };
 
-        if (studentRes && studentRes.success) {
-          errBox.classList.add('hidden');
-          try {
-            localStorage.removeItem('lotus_active_navigation');
-            sessionStorage.removeItem('lotus_active_navigation');
-            if (window.LotusDB && typeof LotusDB.logoutTeacher === 'function') {
-              LotusDB.logoutTeacher();
-            }
-          } catch (err) {}
-          currentTeacher = null;
-          if (typeof window !== 'undefined') window.currentTeacher = null;
-          _activeStudentProfile = studentRes.student;
-          if (typeof window !== 'undefined') window._activeStudentProfile = studentRes.student;
-          updateTeacherUI();
-          updatePortalAuthNav();
-          initStudentDashboard();
-          switchPortalTab('student-dashboard');
+      const completeStudentLogin = (studentObj) => {
+        try {
+          localStorage.removeItem('lotus_active_navigation');
+          sessionStorage.removeItem('lotus_active_navigation');
+          if (window.LotusDB && typeof LotusDB.logoutTeacher === 'function') {
+            LotusDB.logoutTeacher();
+          }
+        } catch (err) {}
+        currentTeacher = null;
+        if (typeof window !== 'undefined') window.currentTeacher = null;
+        _activeStudentProfile = studentObj;
+        if (typeof window !== 'undefined') window._activeStudentProfile = studentObj;
+        try {
+          localStorage.setItem('lotus_student_profile', JSON.stringify(studentObj));
+          sessionStorage.setItem('lotus_student_profile', JSON.stringify(studentObj));
+        } catch (err) {}
+        closeMobileNav();
+        updateTeacherUI();
+        updatePortalAuthNav();
+        initStudentDashboard();
+        switchPortalTab('student-dashboard');
+      };
+
+      const withTimeout = (promise, ms) => Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve({ success: false, timeout: true }), ms))
+      ]);
+
+      try {
+        // 1. Instant local check first (Teacher then Student) so local/demo logins complete in 0ms
+        let res = LotusDB.authenticateTeacher(identifier, password, remember);
+        if (res && res.success) {
+          completeTeacherLogin();
           return;
         }
 
-        errText.textContent = res.message || LotusI18n.t('login.errWrong');
-        errBox.classList.remove('hidden');
+        let studentRes = (typeof LotusDB.authenticateStudent === 'function')
+          ? LotusDB.authenticateStudent(identifier, password, remember)
+          : { success: false };
+        if (studentRes && studentRes.success) {
+          completeStudentLogin(studentRes.student);
+          return;
+        }
+
+        // 2. If not found locally and cloud is active, query Supabase with timeout safeguard
+        if (LotusDB.hasSupabase()) {
+          res = await withTimeout(LotusDB.authenticateTeacherAsync(identifier, password, remember), 4500);
+          if (res && res.success) {
+            completeTeacherLogin();
+            return;
+          }
+
+          if (typeof LotusDB.authenticateStudentAsync === 'function') {
+            studentRes = await withTimeout(LotusDB.authenticateStudentAsync(identifier, password, remember), 4500);
+            if (studentRes && studentRes.success) {
+              completeStudentLogin(studentRes.student);
+              return;
+            }
+          }
+        }
+
+        if (errText) errText.textContent = (res && res.message) || LotusI18n.t('login.errWrong');
+        if (errBox) errBox.classList.remove('hidden');
+      } catch (err) {
+        console.error('Sign-in error:', err);
+        if (errText) errText.textContent = err?.message || LotusI18n.t('login.errWrong');
+        if (errBox) errBox.classList.remove('hidden');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
       }
     }
 

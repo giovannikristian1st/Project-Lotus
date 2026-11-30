@@ -4251,6 +4251,23 @@
       window.addEventListener('load', _scheduleNavIndicator);
     }
 
+    function setTileHoverLabel(btn, labelText) {
+      const card = btn && btn.closest ? btn.closest('article') : null;
+      const pill = card ? card.querySelector('[data-tile-hover-pill]') : null;
+      if (!pill) return;
+      pill.textContent = labelText;
+      pill.classList.remove('opacity-0', 'translate-y-1');
+      pill.classList.add('opacity-100', 'translate-y-0');
+    }
+
+    function clearTileHoverLabel(btn) {
+      const card = btn && btn.closest ? btn.closest('article') : null;
+      const pill = card ? card.querySelector('[data-tile-hover-pill]') : null;
+      if (!pill) return;
+      pill.classList.remove('opacity-100', 'translate-y-0');
+      pill.classList.add('opacity-0', 'translate-y-1');
+    }
+
     function showView(viewId) {
       const prevView = _lotusMotionState.activeView;
       const allViews = [
@@ -4438,7 +4455,7 @@
           const visBadge = isPublic ? LotusI18n.t('dash.publicBadge') : LotusI18n.t('dash.privateBadge');
 
           return `
-            <article class="bg-white rounded-xl border border-[#e5dfd3] hover:border-[#1E5E3A] shadow-[0_2px_8px_rgba(24,24,27,0.04)] hover:shadow-[0_4px_14px_rgba(24,24,27,0.08)] p-5 flex flex-col justify-between gap-4 transition-all">
+            <article class="bg-white rounded-xl border border-[#e5dfd3] hover:border-[#1E5E3A] shadow-[0_2px_8px_rgba(24,24,27,0.04)] hover:shadow-[0_6px_18px_rgba(30,94,58,0.10)] p-5 flex flex-col justify-between gap-4 transition-all duration-200 group">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#57534e]">
                   <div class="truncate">
@@ -4453,9 +4470,17 @@
                   <span class="text-[#78716c] shrink-0">${escapeHtml(LotusI18n.t('comm.questionsCount', { n: proj.questions?.length || 0 }))}</span>
                 </div>
 
-                <h3 onclick="openGamePlayer('${escapeHtml(proj.id)}')" class="font-bold text-base text-[#18181b] cursor-pointer hover:text-[#1E5E3A] transition-colors leading-snug line-clamp-2">
-                  ${escapeHtml(proj.title)}
-                </h3>
+                <!-- Title + Inline Rename (Aa) -->
+                <div class="flex items-start justify-between gap-2">
+                  <h3 onclick="openGamePlayer('${escapeHtml(proj.id)}')" class="font-bold text-base text-[#18181b] cursor-pointer hover:text-[#1E5E3A] transition-colors leading-snug line-clamp-2 flex-1">
+                    ${escapeHtml(proj.title)}
+                  </h3>
+                  <button type="button" data-card-action="rename" onclick="openRenameModalById('${escapeHtml(proj.id)}')"
+                    class="px-2 py-1 rounded-lg bg-[#fcfbf8] hover:bg-[#fef3c7] border border-transparent hover:border-[#d97706]/40 flex items-center gap-1 transition-all cursor-pointer shrink-0"
+                    title="${escapeHtml(renameTitle)}" aria-label="${escapeHtml(renameTitle)}">
+                    <span class="ui-sprite ui-xs ui-aa"></span>
+                  </button>
+                </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -4473,53 +4498,61 @@
                 </div>
               </div>
 
-              <!-- Generate Assignment Link Button -->
-              <button type="button" onclick="openGenerateAssignmentModal('${escapeHtml(proj.id)}')"
-                class="w-full py-2 px-3 rounded-lg bg-[#EAF5ED] hover:bg-[#d5ebd9] text-[#1E5E3A] border border-[#bce1c9] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-                <span class="ui-sprite ui-xs ui-share"></span>
-                <span data-i18n="assign.createBtn">Generate Link Tugas</span>
-              </button>
-
-              <!-- Direct Card Controls: Icon-Only Play + 5 Spritesheet Action Buttons (NO 3-dots) -->
-              <div class="pt-3 border-t border-[#eee9df] flex items-center justify-between gap-2">
-                <!-- Play Icon Only -->
+              <!-- Bottom Controls: Large Square Play (Left) + Hover Pill + 5 Action Icons (Right) -->
+              <div class="pt-3 border-t border-[#eee9df] flex items-end justify-between gap-3">
                 <button type="button" onclick="openGamePlayer('${escapeHtml(proj.id)}')"
-                  class="w-10 h-10 rounded-lg bg-[#15803d] hover:bg-[#166534] border-b-2 border-[#14532d] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  onmouseenter="setTileHoverLabel(this, 'Play')" onmouseleave="clearTileHoverLabel(this)"
+                  onfocus="setTileHoverLabel(this, 'Play')" onblur="clearTileHoverLabel(this)"
+                  class="w-16 h-16 rounded-xl bg-[#1E5E3A] hover:bg-[#164E30] border-b-[3px] border-[#0F3520] text-white flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-[0.98] cursor-pointer shrink-0 shadow-xs"
                   title="${escapeHtml(playTitle)}" aria-label="${escapeHtml(playTitle)}">
-                  <span class="ui-sprite ui-md ui-play"></span>
+                  <span class="ui-sprite ui-lg ui-play"></span>
                 </button>
 
-                <!-- 5 Quick Action Icons: Pencil (Edit Questions), Copy (Duplicate), Sliders (Edit Activity), Trash (Delete), Aa (Rename) -->
-                <div class="flex items-center gap-1">
-                  <button type="button" data-card-action="edit-questions" onclick="openQuestionStudioById('${escapeHtml(proj.id)}')"
-                    class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#EAF5ED] border border-[#e5dfd3] hover:border-[#1E5E3A] flex items-center justify-center transition-colors cursor-pointer"
-                    title="${escapeHtml(editQTitle)}" aria-label="${escapeHtml(editQTitle)}">
-                    <span class="ui-sprite ui-sm ui-pencil"></span>
-                  </button>
+                <div class="flex flex-col items-center gap-2 min-w-0">
+                  <div data-tile-hover-pill class="h-6 px-3.5 rounded-full bg-[#e5dfd3] text-[#18181b] text-[11px] font-bold flex items-center justify-center opacity-0 translate-y-1 transition-all duration-150 pointer-events-none select-none whitespace-nowrap">
+                    Play
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-card-action="edit-questions" onclick="openQuestionStudioById('${escapeHtml(proj.id)}')"
+                      onmouseenter="setTileHoverLabel(this, 'Edit')" onmouseleave="clearTileHoverLabel(this)"
+                      onfocus="setTileHoverLabel(this, 'Edit')" onblur="clearTileHoverLabel(this)"
+                      class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#EAF5ED] border border-[#e5dfd3] hover:border-[#1E5E3A] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                      title="${escapeHtml(editQTitle)}" aria-label="${escapeHtml(editQTitle)}">
+                      <span class="ui-sprite ui-sm ui-pencil"></span>
+                    </button>
 
-                  <button type="button" data-card-action="duplicate" onclick="duplicateProjectAction('${escapeHtml(proj.id)}')"
-                    class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#ecfdf5] border border-[#e5dfd3] hover:border-[#15803d] flex items-center justify-center transition-colors cursor-pointer"
-                    title="${escapeHtml(dupTitle)}" aria-label="${escapeHtml(dupTitle)}">
-                    <span class="ui-sprite ui-sm ui-copy"></span>
-                  </button>
+                    <button type="button" data-card-action="duplicate" onclick="duplicateProjectAction('${escapeHtml(proj.id)}')"
+                      onmouseenter="setTileHoverLabel(this, 'Copy')" onmouseleave="clearTileHoverLabel(this)"
+                      onfocus="setTileHoverLabel(this, 'Copy')" onblur="clearTileHoverLabel(this)"
+                      class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#ecfdf5] border border-[#e5dfd3] hover:border-[#15803d] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                      title="${escapeHtml(dupTitle)}" aria-label="${escapeHtml(dupTitle)}">
+                      <span class="ui-sprite ui-sm ui-copy"></span>
+                    </button>
 
-                  <button type="button" data-card-action="edit-activity" onclick="openEditActivityView('${escapeHtml(proj.id)}')"
-                    class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#f0f9ff] border border-[#e5dfd3] hover:border-[#0369a1] flex items-center justify-center transition-colors cursor-pointer"
-                    title="${escapeHtml(editActTitle)}" aria-label="${escapeHtml(editActTitle)}">
-                    <span class="ui-sprite ui-sm ui-sliders"></span>
-                  </button>
+                    <button type="button" data-card-action="edit-activity" onclick="openEditActivityView('${escapeHtml(proj.id)}')"
+                      onmouseenter="setTileHoverLabel(this, 'Setting')" onmouseleave="clearTileHoverLabel(this)"
+                      onfocus="setTileHoverLabel(this, 'Setting')" onblur="clearTileHoverLabel(this)"
+                      class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#f0f9ff] border border-[#e5dfd3] hover:border-[#0369a1] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                      title="${escapeHtml(editActTitle)}" aria-label="${escapeHtml(editActTitle)}">
+                      <span class="ui-sprite ui-sm ui-sliders"></span>
+                    </button>
 
-                  <button type="button" data-card-action="delete" onclick="promptDeleteProjectById('${escapeHtml(proj.id)}')"
-                    class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-red-50 border border-[#e5dfd3] hover:border-red-300 flex items-center justify-center transition-colors cursor-pointer"
-                    title="${escapeHtml(delTitle)}" aria-label="${escapeHtml(delTitle)}">
-                    <span class="ui-sprite ui-sm ui-trash"></span>
-                  </button>
+                    <button type="button" data-card-action="delete" onclick="promptDeleteProjectById('${escapeHtml(proj.id)}')"
+                      onmouseenter="setTileHoverLabel(this, 'Delete')" onmouseleave="clearTileHoverLabel(this)"
+                      onfocus="setTileHoverLabel(this, 'Delete')" onblur="clearTileHoverLabel(this)"
+                      class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-red-50 border border-[#e5dfd3] hover:border-red-300 flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                      title="${escapeHtml(delTitle)}" aria-label="${escapeHtml(delTitle)}">
+                      <span class="ui-sprite ui-sm ui-trash"></span>
+                    </button>
 
-                  <button type="button" data-card-action="rename" onclick="openRenameModalById('${escapeHtml(proj.id)}')"
-                    class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#fef3c7] border border-[#e5dfd3] hover:border-[#d97706] flex items-center justify-center transition-colors cursor-pointer"
-                    title="${escapeHtml(renameTitle)}" aria-label="${escapeHtml(renameTitle)}">
-                    <span class="ui-sprite ui-sm ui-aa"></span>
-                  </button>
+                    <button type="button" data-card-action="generate-link" onclick="openGenerateAssignmentModal('${escapeHtml(proj.id)}')"
+                      onmouseenter="setTileHoverLabel(this, 'Generate Link')" onmouseleave="clearTileHoverLabel(this)"
+                      onfocus="setTileHoverLabel(this, 'Generate Link')" onblur="clearTileHoverLabel(this)"
+                      class="w-9 h-9 rounded-lg bg-[#fcfbf8] hover:bg-[#EAF5ED] border border-[#e5dfd3] hover:border-[#1E5E3A] flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                      title="Generate Link Tugas" aria-label="Generate Link Tugas">
+                      <span class="ui-sprite ui-sm ui-share"></span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

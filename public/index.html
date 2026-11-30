@@ -224,6 +224,121 @@
       -ms-text-size-adjust: 100% !important;
       overscroll-behavior-x: none !important;
     }
+
+    /* =====================================================================
+       LOTUS SMOOTH MOTION SYSTEM (GPU-Composited Transform & Opacity Only)
+       ===================================================================== */
+    @keyframes lotusViewEnter {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.994); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes lotusTabSlideFromRight {
+      from { opacity: 0; transform: translate3d(14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes lotusTabSlideFromLeft {
+      from { opacity: 0; transform: translate3d(-14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes lotusFadeRiseSoft {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes lotusDrawerIn {
+      from { opacity: 0; transform: translate3d(0, -8px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes lotusDropdownIn {
+      from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes lotusBackdropIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes lotusDialogIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .lotus-view-enter {
+      animation: lotusViewEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .lotus-slide-right {
+      animation: lotusTabSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .lotus-slide-left {
+      animation: lotusTabSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .lotus-fade-soft {
+      animation: lotusFadeRiseSoft 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .lotus-card-enter {
+      animation: lotusFadeRiseSoft 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Collapsible mobile vertical drawer & dropdown menus */
+    #mobile-nav-panel:not(.hidden) {
+      animation: lotusDrawerIn 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transform-origin: top center;
+    }
+    #portal-user-dropdown:not(.hidden),
+    #dash-user-menu:not(.hidden),
+    #mandarin-dropdown-menu:not(.hidden),
+    #dash-mandarin-menu:not(.hidden) {
+      animation: lotusDropdownIn 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transform-origin: top right;
+    }
+
+    /* All overlay modals: smooth backdrop + dialog scale-rise */
+    [id^="modal-"].fixed:not(.hidden) {
+      animation: lotusBackdropIn 200ms ease-out backwards;
+    }
+    [id^="modal-"].fixed:not(.hidden) > div {
+      animation: lotusDialogIn 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Gliding desktop navbar underline indicator */
+    #desktop-nav-indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 2.5px;
+      width: 0;
+      border-radius: 9999px;
+      background-color: #1E5E3A;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+      will-change: transform, width;
+    }
+
+    /* Clip horizontal sub-tab entrance offsets so mobile width stays locked */
+    #view-dashboard, #view-student-dashboard, #view-teaching-media, #view-login,
+    #tab-content-projects, #tab-content-recycle, #tab-content-assignments, #tab-content-classrooms, #tab-content-community,
+    #view-tab-active, #view-tab-history, #view-tab-media {
+      overflow-x: clip;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lotus-view-enter,
+      .lotus-slide-right,
+      .lotus-slide-left,
+      .lotus-fade-soft,
+      .lotus-card-enter,
+      #mobile-nav-panel:not(.hidden),
+      #portal-user-dropdown:not(.hidden),
+      #dash-user-menu:not(.hidden),
+      #mandarin-dropdown-menu:not(.hidden),
+      #dash-mandarin-menu:not(.hidden),
+      [id^="modal-"].fixed:not(.hidden),
+      [id^="modal-"].fixed:not(.hidden) > div {
+        animation: none !important;
+      }
+      #desktop-nav-indicator {
+        transition: none !important;
+      }
+    }
   </style>
   <link rel="stylesheet" href="games/common/ui-spritesheet.css?v=2026.11.20">
 </head>
@@ -246,10 +361,10 @@
       </a>
 
       <!-- Zone 2 (Center - Desktop Only): Main Navigation Tabs -->
-      <nav aria-label="Main navigation" class="hidden md:flex items-center justify-center md:h-16 gap-1 sm:gap-2 py-1 md:py-0 overflow-visible">
+      <nav aria-label="Main navigation" class="hidden md:flex items-center justify-center md:h-16 gap-1 sm:gap-2 py-1 md:py-0 overflow-visible relative">
         <!-- 1. Home Tab -->
         <button type="button" id="nav-tab-home" onclick="switchPortalTab('home')"
-          class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer text-[#1E5E3A] bg-[#EAF5ED] border-b-2 border-[#1E5E3A]">
+          class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer text-[#1E5E3A] bg-[#EAF5ED] border-b-2 border-transparent">
           <span class="ui-sprite ui-sm ui-home"></span>
           <span data-i18n="nav.home" class="truncate">Home</span>
         </button>
@@ -281,6 +396,7 @@
           <span class="ui-sprite ui-sm ui-login"></span>
           <span data-i18n="login.title" class="truncate">Login</span>
         </button>
+        <span id="desktop-nav-indicator" aria-hidden="true"></span>
       </nav>
 
       <!-- Zone 3 (Right - Desktop Only): Dedicated Account Slot & Language Toggle -->
@@ -494,7 +610,7 @@
   </header>
 
   <!-- MAIN SPA CONTENT AREA (8 Views) -->
-  <main class="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 py-6 flex-1 flex flex-col">
+  <main class="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 py-6 flex-1 flex flex-col overflow-x-clip">
     <section id="view-home" class="pb-16 max-w-[1720px] mx-auto w-full px-2 sm:px-4 lg:px-6 space-y-12">
 
       <!-- 1. Integrated Hero: Introducing DaAi Hub (大愛學海) -->
@@ -4093,17 +4209,145 @@
     // -------------------------------------------------------------------------
     // VIEWS & DASHBOARD RENDERING (NO 3-DOT MENU: Play icon + 5 Direct Sprites)
     // -------------------------------------------------------------------------
+    // Smooth Motion & Transition Helpers (220-260ms, reduced-motion & mock-DOM safe)
+    const _lotusMotionState = {
+      activeView: null,
+      dashTab: 'projects',
+      studentTab: 'active',
+      mediaCat: 'all',
+      authTab: 'signin',
+      regRole: 'teacher',
+      stuPostsFilter: 'all'
+    };
+
+    function _lotusPrefersReducedMotion() {
+      try {
+        return typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function _lotusRunClassAnimation(el, animClass, clearClasses) {
+      if (!el || !el.classList || typeof window === 'undefined' || _lotusPrefersReducedMotion()) return;
+      const toRemove = clearClasses || ['lotus-view-enter', 'lotus-slide-right', 'lotus-slide-left', 'lotus-fade-soft'];
+      toRemove.forEach(c => el.classList.remove(c));
+      try { void el.offsetWidth; } catch (e) {}
+      if (animClass) el.classList.add(animClass);
+    }
+
+    function animateViewEntrance(viewEl, viewId) {
+      if (!viewEl || _lotusMotionState.activeView === viewId) return;
+      _lotusMotionState.activeView = viewId;
+      // Game player stays free of scale transform so camera/canvas games run at full smoothness
+      const cls = (viewId === 'view-game-player') ? 'lotus-fade-soft' : 'lotus-view-enter';
+      _lotusRunClassAnimation(viewEl, cls, ['lotus-view-enter', 'lotus-fade-soft']);
+    }
+
+    function animateDirectionalPanel(panelEl, prevKey, nextKey, orderList) {
+      if (!panelEl || prevKey === nextKey) return;
+      const prevIdx = orderList.indexOf(prevKey);
+      const nextIdx = orderList.indexOf(nextKey);
+      const cls = (prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx) ? 'lotus-slide-left' : 'lotus-slide-right';
+      _lotusRunClassAnimation(panelEl, cls, ['lotus-slide-right', 'lotus-slide-left', 'lotus-fade-soft']);
+    }
+
+    function animateCardGrid(gridEl, maxStagger = 8) {
+      if (!gridEl || !gridEl.children || typeof window === 'undefined' || _lotusPrefersReducedMotion()) return;
+      if (gridEl.closest && gridEl.closest('#view-game-player')) return;
+      const cards = Array.from(gridEl.children);
+      const limit = Math.min(cards.length, maxStagger);
+      for (let i = 0; i < limit; i++) {
+        const card = cards[i];
+        if (!card || !card.classList || !card.style) continue;
+        card.style.animationDelay = `${i * 25}ms`;
+        card.classList.remove('lotus-card-enter');
+        try { void card.offsetWidth; } catch (e) {}
+        card.classList.add('lotus-card-enter');
+      }
+    }
+
+    function updateDesktopNavIndicator() {
+      if (typeof document === 'undefined' || typeof window === 'undefined') return;
+      const ind = document.getElementById('desktop-nav-indicator');
+      const nav = ind ? ind.parentElement : null;
+      if (!ind || !nav || typeof nav.getBoundingClientRect !== 'function') return;
+
+      const tabIdMap = {
+        'home': 'nav-tab-home',
+        'dashboard': 'nav-tab-dashboard',
+        'student-dashboard': 'nav-tab-dashboard',
+        'studio': 'nav-tab-dashboard',
+        'settings': 'nav-tab-dashboard',
+        'assignment-detail': 'nav-tab-dashboard',
+        'community': 'nav-tab-community',
+        'media': 'nav-tab-media',
+        'login': 'nav-tab-login'
+      };
+      const btnId = tabIdMap[typeof activePortalTab === 'string' ? activePortalTab : 'home'];
+      const activeBtn = btnId ? document.getElementById(btnId) : null;
+      const navStyle = window.getComputedStyle ? window.getComputedStyle(nav) : null;
+
+      if (!activeBtn || (navStyle && navStyle.display === 'none') || activeBtn.classList.contains('hidden')) {
+        ind.style.opacity = '0';
+        return;
+      }
+
+      const w = activeBtn.offsetWidth || 0;
+      const x = activeBtn.offsetLeft || 0;
+      const y = (activeBtn.offsetTop || 0) + (activeBtn.offsetHeight || 0) - 2;
+      if (w <= 0) {
+        ind.style.opacity = '0';
+        return;
+      }
+      ind.style.width = `${w}px`;
+      ind.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      ind.style.opacity = '1';
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      let _navIndRaf = 0;
+      const _scheduleNavIndicator = () => {
+        if (_navIndRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(_navIndRaf);
+        if (typeof requestAnimationFrame === 'function') {
+          _navIndRaf = requestAnimationFrame(updateDesktopNavIndicator);
+        } else {
+          updateDesktopNavIndicator();
+        }
+      };
+      window.addEventListener('resize', _scheduleNavIndicator);
+      window.addEventListener('load', _scheduleNavIndicator);
+    }
+
     function showView(viewId) {
+      const prevView = _lotusMotionState.activeView;
       const allViews = [
         'view-home', 'view-login', 'view-community', 'view-teaching-media',
         'view-dashboard', 'view-student-dashboard',
         'view-assignment-detail', 'view-question-studio', 'view-edit-activity', 'view-game-player'
       ];
+      let targetEl = null;
       allViews.forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', id !== viewId);
+        if (el) {
+          el.classList.toggle('hidden', id !== viewId);
+          if (id === viewId) targetEl = el;
+        }
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (targetEl && prevView !== viewId) {
+        animateViewEntrance(targetEl, viewId);
+      } else {
+        _lotusMotionState.activeView = viewId;
+      }
+      if (prevView !== viewId) {
+        try {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } catch (e) {
+          try { window.scrollTo(0, 0); } catch (e2) {}
+        }
+      }
     }
 
     function switchDashboardTab(tab, updateNav = true) {
@@ -4111,7 +4355,9 @@
         switchPortalTab('community');
         return;
       }
+      const prevDashTab = _lotusMotionState.dashTab;
       currentActiveTab = ['projects', 'recycle', 'assignments', 'classrooms'].includes(tab) ? tab : 'projects';
+      _lotusMotionState.dashTab = currentActiveTab;
       const btnProjects = document.getElementById('tab-btn-projects');
       const btnRecycle = document.getElementById('tab-btn-recycle');
       const btnAssignments = document.getElementById('tab-btn-assignments');
@@ -4159,13 +4405,22 @@
       if (contentClassrooms) contentClassrooms.classList.toggle('hidden', currentActiveTab !== 'classrooms');
       if (contentCommunity) contentCommunity.classList.toggle('hidden', currentActiveTab !== 'community');
 
-      renderDashboard();
+      const dashPanels = {
+        projects: contentProjects,
+        recycle: contentRecycle,
+        assignments: contentAssignments,
+        classrooms: contentClassrooms,
+        community: contentCommunity
+      };
+      animateDirectionalPanel(dashPanels[currentActiveTab], prevDashTab, currentActiveTab, ['projects', 'recycle', 'assignments', 'classrooms']);
+
+      renderDashboard({ animateGrids: true });
       if (currentActiveTab === 'classrooms') {
-        renderTeacherClassrooms();
+        renderTeacherClassrooms({ animateGrids: true });
       }
       if (currentActiveTab === 'community') {
         populateDashboardCommSubjects();
-        renderDashboardCommunityCards();
+        renderDashboardCommunityCards({ animateGrids: true });
       }
 
       if (updateNav) {
@@ -4177,7 +4432,7 @@
       if (!subject) return 'Umum';
       return subject;
     }
-    function renderDashboard() {
+    function renderDashboard(opts = {}) {
       if (!currentTeacher) return;
       const allActive = LotusDB.getTeacherActiveProjects(currentTeacher.id);
       const deletedProjects = LotusDB.getTeacherRecycleBin(currentTeacher.id);
@@ -4199,12 +4454,12 @@
       }
 
       if (currentActiveTab === 'assignments') {
-        renderAssignmentsList();
+        renderAssignmentsList(opts);
       } else if (currentActiveTab === 'classrooms') {
-        renderTeacherClassrooms();
+        renderTeacherClassrooms(opts);
       } else if (currentActiveTab === 'community') {
         populateDashboardCommSubjects();
-        renderDashboardCommunityCards();
+        renderDashboardCommunityCards(opts);
       }
 
       const searchQ = (document.getElementById('dash-search-input')?.value || '').trim().toLowerCase();
@@ -4341,6 +4596,7 @@
           `;
         }).join('');
         LotusI18n.applyDomTranslations(projectsGrid);
+        if (opts && opts.animateGrids) animateCardGrid(projectsGrid, 8);
       }
 
       // Recycle Bin Grid
@@ -4378,6 +4634,7 @@
             </div>
           </div>
         `).join('');
+        if (opts && opts.animateGrids) animateCardGrid(recycleGrid, 8);
       }
     }
 
@@ -6960,7 +7217,7 @@
       switchDashboardTab('assignments');
     }
 
-    function renderAssignmentsList() {
+    function renderAssignmentsList(opts = {}) {
       const grid = document.getElementById('assignments-grid');
       if (!grid || !currentTeacher) return;
 
@@ -7046,6 +7303,7 @@
           </article>
         `;
       }).join('');
+      if (opts && opts.animateGrids && assignments.length > 0) animateCardGrid(grid, 8);
     }
 
     function copyAssignmentLinkById(id) {
@@ -7317,7 +7575,7 @@
       renderDashboardCommunityCards();
     }
 
-    function renderDashboardCommunityCards() {
+    function renderDashboardCommunityCards(opts = {}) {
       const grid = document.getElementById('dash-comm-grid');
       const countEl = document.getElementById('dash-comm-count');
       if (!grid) return;
@@ -7412,6 +7670,7 @@
           </article>
         `;
       }).join('');
+      if (opts && opts.animateGrids && list.length > 0) animateCardGrid(grid, 8);
     }
 
     
@@ -7854,7 +8113,9 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     let _activeTeachingMediaSearch = '';
 
     function filterTeachingMediaCategory(cat) {
+      const prevCat = _lotusMotionState.mediaCat;
       _activeTeachingMediaCategory = cat || 'all';
+      _lotusMotionState.mediaCat = _activeTeachingMediaCategory;
       const tabAll = document.getElementById('media-tab-all');
       const tabSci = document.getElementById('media-tab-science');
       const tabMan = document.getElementById('media-tab-mandarin');
@@ -7868,7 +8129,8 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       if (tabMan) tabMan.className = (_activeTeachingMediaCategory === 'mandarin') ? activeClass : inactiveClass;
       if (tabIfp) tabIfp.className = (_activeTeachingMediaCategory === 'ifp-mandarin') ? activeClass : inactiveClass;
 
-      renderTeachingMediaCards();
+      renderTeachingMediaCards({ animateGrids: true });
+      animateDirectionalPanel(document.getElementById('teaching-media-grid'), prevCat, _activeTeachingMediaCategory, ['all', 'science', 'mandarin', 'ifp-mandarin']);
     }
 
     function handleTeachingMediaSearch() {
@@ -7877,7 +8139,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       renderTeachingMediaCards();
     }
 
-    function renderTeachingMediaCards() {
+    function renderTeachingMediaCards(opts = {}) {
       const grid = document.getElementById('teaching-media-grid');
       const countEl = document.getElementById('media-result-count');
       const statCountEl = document.getElementById('media-stat-count');
@@ -7970,6 +8232,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           </div>
         `;
       }).join('');
+      if (opts && opts.animateGrids && filtered.length > 0) animateCardGrid(grid, 8);
     }
 
     function toggleMediaAjarDropdown() { switchPortalTab('media'); }
@@ -8199,6 +8462,11 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           }
         }
       }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(updateDesktopNavIndicator);
+      } else {
+        updateDesktopNavIndicator();
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -8349,7 +8617,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       function setTabStyle(btn, isActive) {
         if (!btn) return;
         if (isActive) {
-          btn.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer text-[#1E5E3A] bg-[#EAF5ED] border-b-2 border-[#1E5E3A]';
+          btn.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer text-[#1E5E3A] bg-[#EAF5ED] border-b-2 border-transparent';
         } else {
           btn.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-[#57534e] hover:text-[#1E5E3A] hover:bg-[#EAF5ED] border-b-2 border-transparent';
         }
@@ -8388,17 +8656,27 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       }
 
       if (valid === 'dashboard') {
-        renderDashboard();
+        renderDashboard({ animateGrids: true });
       } else if (valid === 'student-dashboard') {
         initStudentDashboard();
+        const activeGrid = document.getElementById('active-assignments-grid') || document.getElementById('student-assignments-container');
+        if (activeGrid && activeGrid.children && activeGrid.children.length > 0) animateCardGrid(activeGrid, 8);
+        const postsGrid = document.getElementById('student-posts-container');
+        if (postsGrid && postsGrid.children && postsGrid.children.length > 0) animateCardGrid(postsGrid, 8);
       } else if (valid === 'community') {
         populateSubjectFilterOptions();
-        renderCommunityCards();
+        renderCommunityCards({ animateGrids: true });
       } else if (valid === 'media') {
-        renderTeachingMediaCards();
+        renderTeachingMediaCards({ animateGrids: true });
       } else if (valid === 'login') {
         renderLoginBanner();
         renderDemoTeachersList();
+      }
+
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(updateDesktopNavIndicator);
+      } else {
+        updateDesktopNavIndicator();
       }
     }
 
@@ -8679,7 +8957,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       return tpl || 'Aktivitas Interaktif';
     }
 
-    function renderStudentAssignments() {
+    function renderStudentAssignments(opts = {}) {
       const container = document.getElementById('active-assignments-grid') || document.getElementById('student-assignments-container');
       if (!container || typeof LotusDB === 'undefined') return;
 
@@ -8789,6 +9067,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           </div>
         `;
       }).join('');
+      if (opts && opts.animateGrids && activeList.length > 0) animateCardGrid(container, 8);
     }
     if (typeof window !== 'undefined') window.renderStudentAssignments = renderStudentAssignments;
 
@@ -8880,7 +9159,9 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     if (typeof window !== 'undefined') window.renderStudentHistory = renderStudentHistory;
 
     function switchStudentTab(tab) {
+      const prevStuTab = _lotusMotionState.studentTab;
       _studentCurrentTab = ['active', 'history', 'media'].includes(tab) ? tab : 'active';
+      _lotusMotionState.studentTab = _studentCurrentTab;
       const btnActive = document.getElementById('tab-btn-active');
       const btnHistory = document.getElementById('tab-btn-history');
       const btnMedia = document.getElementById('tab-btn-media');
@@ -8917,6 +9198,16 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       if (viewActive) viewActive.classList.toggle('hidden', _studentCurrentTab !== 'active');
       if (viewHistory) viewHistory.classList.toggle('hidden', _studentCurrentTab !== 'history');
       if (viewMedia) viewMedia.classList.toggle('hidden', _studentCurrentTab !== 'media');
+
+      const stuPanels = { active: viewActive, history: viewHistory, media: viewMedia };
+      animateDirectionalPanel(stuPanels[_studentCurrentTab], prevStuTab, _studentCurrentTab, ['active', 'history', 'media']);
+      if (_studentCurrentTab === 'active') {
+        const stuGrid = document.getElementById('active-assignments-grid') || document.getElementById('student-assignments-container');
+        if (stuGrid && stuGrid.children && stuGrid.children.length > 0) animateCardGrid(stuGrid, 8);
+      } else if (_studentCurrentTab === 'media' && viewMedia && typeof viewMedia.querySelector === 'function') {
+        const mediaGrid = viewMedia.querySelector('.grid');
+        if (mediaGrid) animateCardGrid(mediaGrid, 8);
+      }
     }
     if (typeof window !== 'undefined') window.switchStudentTab = switchStudentTab;
 
@@ -9089,15 +9380,27 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     }
 
     function switchAuthSubTab(subTab) {
+      const prevAuth = _lotusMotionState.authTab;
       const isSignIn = subTab === 'signin';
-      document.getElementById('form-signin').classList.toggle('hidden', !isSignIn);
-      document.getElementById('form-register').classList.toggle('hidden', isSignIn);
-      document.getElementById('auth-tab-signin').className = isSignIn
-        ? 'py-2 rounded-md text-xs sm:text-sm font-bold bg-white text-[#1E5E3A] shadow-2xs transition-colors cursor-pointer'
-        : 'py-2 rounded-md text-xs sm:text-sm font-semibold text-[#57534e] hover:text-[#18181b] transition-colors cursor-pointer';
-      document.getElementById('auth-tab-register').className = !isSignIn
-        ? 'py-2 rounded-md text-xs sm:text-sm font-bold bg-white text-[#15803d] shadow-2xs transition-colors cursor-pointer'
-        : 'py-2 rounded-md text-xs sm:text-sm font-semibold text-[#57534e] hover:text-[#18181b] transition-colors cursor-pointer';
+      const nextAuth = isSignIn ? 'signin' : 'register';
+      _lotusMotionState.authTab = nextAuth;
+      const formSignIn = document.getElementById('form-signin');
+      const formReg = document.getElementById('form-register');
+      if (formSignIn) formSignIn.classList.toggle('hidden', !isSignIn);
+      if (formReg) formReg.classList.toggle('hidden', isSignIn);
+      const tabSignIn = document.getElementById('auth-tab-signin');
+      const tabReg = document.getElementById('auth-tab-register');
+      if (tabSignIn) {
+        tabSignIn.className = isSignIn
+          ? 'py-2 rounded-md text-xs sm:text-sm font-bold bg-white text-[#1E5E3A] shadow-2xs transition-colors cursor-pointer'
+          : 'py-2 rounded-md text-xs sm:text-sm font-semibold text-[#57534e] hover:text-[#18181b] transition-colors cursor-pointer';
+      }
+      if (tabReg) {
+        tabReg.className = !isSignIn
+          ? 'py-2 rounded-md text-xs sm:text-sm font-bold bg-white text-[#15803d] shadow-2xs transition-colors cursor-pointer'
+          : 'py-2 rounded-md text-xs sm:text-sm font-semibold text-[#57534e] hover:text-[#18181b] transition-colors cursor-pointer';
+      }
+      animateDirectionalPanel(isSignIn ? formSignIn : formReg, prevAuth, nextAuth, ['signin', 'register']);
     }
 
     function togglePasswordVisibility(inputId, iconId) {
@@ -9237,7 +9540,9 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     let _registerRole = 'teacher';
 
     function setRegisterRole(role) {
+      const prevRole = _lotusMotionState.regRole;
       _registerRole = role;
+      _lotusMotionState.regRole = role;
       const teacherBtn = document.getElementById('reg-role-teacher-btn');
       const studentBtn = document.getElementById('reg-role-student-btn');
       const teacherFields = document.getElementById('reg-fields-teacher');
@@ -9268,6 +9573,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         if (regEmail) regEmail.required = false;
         if (submitLabel) submitLabel.textContent = 'Daftar Akun Murid & Buka Portal';
       }
+      animateDirectionalPanel(role === 'teacher' ? teacherFields : studentFields, prevRole, role, ['teacher', 'student']);
     }
 
     async function handleRegisterSubmit(e) {
@@ -9799,7 +10105,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
 
     // (Home PIN join handled by master handleHomePinJoin above)
 
-    function renderCommunityCards() {
+    function renderCommunityCards(opts = {}) {
       const grid = document.getElementById('comm-cards-grid');
       const countEl = document.getElementById('comm-result-count');
       if (!grid) return;
@@ -9913,6 +10219,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           </article>
         `;
       }).join('');
+      if (opts && opts.animateGrids && list.length > 0) animateCardGrid(grid, 8);
     }
 
     function assignDirectlyFromCommunity(projId) {
@@ -10056,7 +10363,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     let _activeAgendaClassId = null;
     let _agendaModalItems = [];
 
-    function renderTeacherClassrooms() {
+    function renderTeacherClassrooms(opts = {}) {
       if (!currentTeacher) return;
       const grid = document.getElementById('classrooms-cards-grid');
       const badge = document.getElementById('badge-classrooms-count');
@@ -10183,6 +10490,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           </div>
         `;
       }).join('');
+      if (opts && opts.animateGrids && classrooms.length > 0) animateCardGrid(grid, 8);
     }
 
     function copyClassroomCode(code, btn) {
@@ -11230,7 +11538,9 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     }
 
     function filterStudentPosts(filterType) {
+      const prevStuFilter = _lotusMotionState.stuPostsFilter || 'all';
       _studentActiveFilter = filterType;
+      _lotusMotionState.stuPostsFilter = filterType;
       const tabs = ['all', 'materi', 'tugas', 'pengumuman'];
       tabs.forEach(t => {
         const btn = document.getElementById(`tab-stu-posts-${t}`);
@@ -11257,6 +11567,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
             Belum ada publikasi pada kategori ini.
           </div>
         `;
+        animateDirectionalPanel(container, prevStuFilter, filterType, ['all', 'materi', 'tugas', 'pengumuman']);
         return;
       }
 
@@ -11299,6 +11610,8 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           </div>
         `;
       }).join('');
+      animateDirectionalPanel(container, prevStuFilter, filterType, ['all', 'materi', 'tugas', 'pengumuman']);
+      if (posts.length > 0) animateCardGrid(container, 8);
     }
 
     // SHARED AGENDA DETAIL MODAL

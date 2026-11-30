@@ -38,7 +38,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
       <!-- Logo Branding -->
       <a href="index.html" class="flex items-center gap-3 group text-decoration-none">
-        <img src="assets/Main-Logo.png" onerror="this.src='public/assets/Main-Logo.png'" alt="Sekolah Cinta Kasih Tzu Chi" class="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105">
+        <img src="public/assets/Main-Logo.png" onerror="this.src='assets/Main-Logo.png'" alt="Sekolah Cinta Kasih Tzu Chi" class="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105">
         <div class="leading-tight">
           <div class="font-extrabold text-sm sm:text-base tracking-tight text-[#1E5E3A] flex items-center gap-1.5">
             <span>大愛學海</span>
@@ -47,6 +47,7 @@
           <p class="text-[11px] font-medium text-[#2C6E49] hidden sm:block">Sekolah Cinta Kasih Tzu Chi</p>
         </div>
       </a>
+
       <!-- Quick Action Right -->
       <div class="flex items-center gap-3">
         <span class="hidden sm:inline text-xs font-semibold text-[#5A6E62]">Belum punya akun?</span>
@@ -63,7 +64,7 @@
 
     <!-- Hero Header Title -->
     <div class="text-center max-w-md mx-auto mb-6 space-y-2 flex flex-col items-center">
-      <img src="assets/Main-Logo.png" onerror="this.src='public/assets/Main-Logo.png'" alt="Sekolah Cinta Kasih Tzu Chi" class="h-16 sm:h-20 w-auto object-contain mx-auto mb-1">
+      <img src="public/assets/Main-Logo.png" onerror="this.src='assets/Main-Logo.png'" alt="Sekolah Cinta Kasih Tzu Chi" class="h-16 sm:h-20 w-auto object-contain mx-auto mb-1">
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF5ED] border border-[#BCE1C9] text-xs font-bold text-[#1E5E3A]">
         <span>🔐</span>
         <span>Masuk Portal Terpadu</span>
@@ -272,7 +273,7 @@
         lblIdentifier.innerHTML = 'Nomor Induk / NISN atau Email Murid <span class="text-red-500">*</span>';
         inputIdentifier.placeholder = 'Contoh: 50239101 atau kenjiro@cintakasih.sch.id';
         btnLabel.textContent = 'Masuk ke Dashboard Murid';
-        targetBadge.textContent = '➔ student-dashboard.html';
+        targetBadge.textContent = '➔ Portal Murid (index.html#tab=student-dashboard)';
       }
     }
 
@@ -351,7 +352,7 @@
           if (res.success) {
             showAlert('success', `Selamat datang, ${res.student.name}! Membuka Dashboard Murid...`);
             setTimeout(() => {
-              window.location.href = 'student-dashboard.html';
+              window.location.href = 'index.html#tab=student-dashboard';
             }, 600);
           } else {
             // Check if perhaps user is a teacher
@@ -395,9 +396,9 @@
       LotusDB.setCurrentStudent(demoStudent, true);
       document.getElementById('login-identifier').value = demoStudent.nisn || demoStudent.email;
       document.getElementById('login-password').value = 'demo';
-      showAlert('success', `Berhasil! Masuk sebagai ${demoStudent.name} (Kelas ${demoStudent.class}). Mengarahkan ke student-dashboard.html...`);
+      showAlert('success', `Berhasil! Masuk sebagai ${demoStudent.name} (Kelas ${demoStudent.class}). Mengarahkan ke Portal Murid...`);
       setTimeout(() => {
-        window.location.href = 'student-dashboard.html';
+        window.location.href = 'index.html#tab=student-dashboard';
       }, 500);
     }
 

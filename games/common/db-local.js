@@ -4,6 +4,14 @@
  * (Standard & AI Camera templates, TK-SMK levels, multi-language), media blobs, & leaderboards.
  */
 
+function getLocalDateYMD(dateObj = new Date()) {
+  const d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const LOTUS_SEED_VERSION = '2026.11.23-classroom-agenda-v1';
 
 const DEFAULT_TEACHERS = [
@@ -261,7 +269,7 @@ const DEFAULT_ASSIGNMENTS = [
     allow_multiple: true,
     show_answers: true,
     status: 'active',
-    deadline: new Date(Date.now() + 86400000).toISOString().split('T')[0] + 'T23:59:00',
+    deadline: getLocalDateYMD(new Date(Date.now() + 86400000)) + 'T23:59:00',
     classroom_ids: ['cls-5a'],
     target_student_ids: [],
     created_at: _NOW
@@ -276,7 +284,7 @@ const DEFAULT_ASSIGNMENTS = [
     allow_multiple: true,
     show_answers: true,
     status: 'active',
-    deadline: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0] + 'T23:59:00',
+    deadline: getLocalDateYMD(new Date(Date.now() + 86400000 * 2)) + 'T23:59:00',
     classroom_ids: ['cls-meihua'],
     target_student_ids: [],
     created_at: _NOW
@@ -2344,7 +2352,7 @@ class LocalDatabase {
 
     // Auto-post agenda item of type 'tugas' to target classrooms' daily agendas
     if (clsIds.length > 0) {
-      const targetDate = deadline ? String(deadline).split('T')[0] : new Date().toISOString().split('T')[0];
+      const targetDate = deadline ? String(deadline).split('T')[0] : getLocalDateYMD();
       for (const cId of clsIds) {
         try {
           const cls = this.getClassroomById(cId);
@@ -3045,7 +3053,7 @@ class LocalDatabase {
     const cls = this.getClassroomById(classroomId);
     const clsName = cls ? cls.name : 'Kelas';
     const tName = cls ? cls.teacher_name : (this.getTeacherNameById(teacherId) || 'Guru Demo');
-    const dateStr = date ? String(date).split('T')[0] : new Date().toISOString().split('T')[0];
+    const dateStr = date ? String(date).split('T')[0] : getLocalDateYMD();
 
     const all = this.getAllDailyAgendas();
     let target = null;

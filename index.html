@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="public/assets/Main-Logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -18,6 +18,35 @@
   <script src="games/common/db-local.js?v=2026.11.19.5"></script>
 
   <style>
+    /* Official Tzu Chi Brand Gradient */
+    .tc-gradient {
+      background: linear-gradient(135deg, #1E5E3A 0%, #164E30 100%) !important;
+      color: #ffffff !important;
+    }
+    .font-chinese {
+      font-family: 'Ma Shan Zheng', 'KaiTi', 'SimSun', serif;
+    }
+    .custom-card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(30, 94, 58, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+    }
+    .tab-active {
+      background-color: #1E5E3A !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(30, 94, 58, 0.25);
+    }
+    .tab-inactive {
+      background-color: transparent !important;
+      color: #334155 !important;
+    }
+    .tab-inactive:hover {
+      background-color: #EAF5ED !important;
+      color: #0f172a !important;
+    }
+    .tc-gradient:hover {
+      background: linear-gradient(135deg, #164E30 0%, #0F3520 100%) !important;
+      color: #ffffff !important;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
@@ -1934,7 +1963,7 @@
     <section id="view-student-dashboard" class="hidden max-w-[1720px] w-full mx-auto px-2 sm:px-4 lg:px-6 space-y-6">
 
       <!-- AUTH GATE: SHOWN ONLY IF STUDENT PROFILE IS NOT ACTIVE -->
-      <div id="student-auth-gate" class="hidden bg-white rounded-3xl border border-[#D5E9DC] p-8 sm:p-10 max-w-lg mx-auto shadow-lg text-center space-y-5 my-8">
+      <div id="student-auth-gate" class="hidden bg-white rounded-3xl border border-[#D5E9DC] p-6 sm:p-9 max-w-lg mx-auto shadow-lg text-center space-y-4 my-4 sm:my-8">
         <div class="w-16 h-16 rounded-2xl bg-[#EAF5ED] text-[#1E5E3A] border border-[#BCE1C9] mx-auto flex items-center justify-center text-3xl shadow-sm">
           🎒
         </div>
@@ -1955,16 +1984,28 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-[#d6cfc2] focus:border-[#1E5E3A] focus:outline-none text-sm font-medium text-[#18181b] bg-[#fcfbf8]">
             </div>
             <div>
-              <label for="stu-gate-pin" class="block text-xs font-bold text-[#18181b] mb-1">PIN Game (Opsional)</label>
+              <label for="stu-gate-pin" class="block text-xs font-bold text-[#18181b] mb-1">PIN Game / Kode Kelas (Opsional)</label>
               <input type="text" id="stu-gate-pin" maxlength="6" placeholder="Contoh: 100101"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-[#d6cfc2] focus:border-[#1E5E3A] focus:outline-none text-sm font-mono font-bold text-[#18181b] bg-[#fcfbf8]">
             </div>
           </div>
           <div id="stu-gate-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-lg font-medium"></div>
           <button type="submit"
-            class="w-full py-3 rounded-xl tc-gradient text-white font-extrabold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2">
+            class="w-full py-3.5 rounded-xl bg-[#1E5E3A] hover:bg-[#164E30] tc-gradient text-white font-extrabold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2">
             <span>Masuk ke Portal Siswa</span>
             <span>➔</span>
+          </button>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-[#e2e8f0]"></div>
+            <span class="flex-shrink mx-2 text-[11px] font-bold text-[#64748b]">atau coba akun demo</span>
+            <div class="flex-grow border-t border-[#e2e8f0]"></div>
+          </div>
+
+          <button type="button" onclick="quickLoginDemoStudent()"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#EAF5ED] hover:bg-[#d5e9dc] text-[#1E5E3A] border border-[#BCE1C9] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs">
+            <span>⚡</span>
+            <span>Masuk Cepat sebagai Siswa Demo (Kenjiro Tan)</span>
           </button>
         </form>
         <div class="pt-2 border-t border-[#e5dfd3]">
@@ -2230,36 +2271,34 @@
         </div>
       </div>
 
-    </div>
-
     <!-- ============================================================== -->
     <!-- 3. TABS NAVIGATION -->
     <!-- ============================================================== -->
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5E9DC] pb-4">
       
       <!-- 3 Primary Navigation Buttons -->
-      <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-white border border-[#D5E9DC] shadow-xs">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white border border-[#D5E9DC] shadow-xs w-full sm:w-auto">
         <!-- Tab 1: Tugas Aktif -->
-        <button type="button" id="tab-btn-active" onclick="switchDashboardTab('active')"
-          class="tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all cursor-pointer">
+        <button type="button" id="tab-btn-active" onclick="switchStudentTab('active')"
+          class="tab-active bg-[#1E5E3A] text-white px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer flex-1 sm:flex-initial justify-center">
           <span>📝</span>
-          <span>Tugas Aktif</span>
+          <span class="whitespace-nowrap">Tugas Aktif</span>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white" id="badge-tab-active-count">0</span>
         </button>
 
         <!-- Tab 2: Riwayat Tugas Selesai -->
-        <button type="button" id="tab-btn-history" onclick="switchDashboardTab('history')"
-          class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer">
+        <button type="button" id="tab-btn-history" onclick="switchStudentTab('history')"
+          class="tab-inactive px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer flex-1 sm:flex-initial justify-center">
           <span>📊</span>
-          <span>Riwayat Selesai</span>
+          <span class="whitespace-nowrap">Riwayat Selesai</span>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF5ED] text-[#1E5E3A]" id="badge-tab-history-count">0</span>
         </button>
 
         <!-- Tab 3: Ruang Belajar Mandiri -->
-        <button type="button" id="tab-btn-media" onclick="switchDashboardTab('media')"
-          class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer">
+        <button type="button" id="tab-btn-media" onclick="switchStudentTab('media')"
+          class="tab-inactive px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer w-full sm:w-auto justify-center">
           <span>🌸</span>
-          <span>Ruang Belajar Mandiri</span>
+          <span class="whitespace-nowrap">Ruang Belajar Mandiri</span>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">4 Media</span>
         </button>
       </div>
@@ -2269,7 +2308,7 @@
         <button type="button" onclick="refreshStudentData()"
           class="px-3 py-1.5 rounded-xl border border-[#D5E9DC] bg-white hover:bg-[#EAF5ED] text-xs font-bold text-[#1E5E3A] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
           <span>🔄</span>
-          <span class="hidden sm:inline">Perbarui Data</span>
+          <span class="inline">Perbarui Data</span>
         </button>
       </div>
     </div>
@@ -2600,7 +2639,7 @@
         </div>
 
         <!-- Detail Box of Selected Char -->
-        <div id="char-detail-box" class="p-4 rounded-2xl bg-white border border-[#CDE3D5] flex items-center justify-between gap-4">
+        <div id="char-detail-box" class="p-4 rounded-2xl bg-white border border-[#CDE3D5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div class="flex items-center gap-3">
             <span class="font-chinese text-4xl text-[#1E5E3A]" id="detail-char-hanzi">愛</span>
             <div>
@@ -2611,7 +2650,7 @@
               <p class="text-xs text-[#334155] mt-0.5" id="detail-char-desc">Memberi kehangatan dan kepedulian tanpa pamrih.</p>
             </div>
           </div>
-          <button type="button" onclick="openHanziInLab()" class="px-3 py-1.5 rounded-xl bg-[#EAF5ED] hover:bg-[#1E5E3A] text-[#1E5E3A] hover:text-white font-bold text-xs transition-colors shrink-0">
+          <button type="button" onclick="openHanziInLab()" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl bg-[#EAF5ED] hover:bg-[#1E5E3A] text-[#1E5E3A] hover:text-white font-bold text-xs transition-colors shrink-0 flex items-center justify-center cursor-pointer">
             Latih di Hanzi Lab ➔
           </button>
         </div>
@@ -2624,6 +2663,16 @@
     </section>
 
   </main>
+
+  <!-- Clean Non-Overlapping Footer Version Bar -->
+  <footer class="w-full max-w-[1720px] mx-auto px-2 sm:px-4 lg:px-6 py-4 mt-auto flex justify-center sm:justify-start">
+    <div id="lotus-version-badge" class="inline-flex bg-white/95 border border-[#d6cfc2] shadow-2xs rounded-full px-3 py-1 items-center gap-2 text-[11px] font-semibold text-[#57534e] select-none hover:border-[#1E5E3A] transition-colors" title="DaAi Learning Hub — Sekolah Cinta Kasih Tzu Chi">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span id="version-badge-text">v2026.11.17 • Cloud</span>
+      <span class="text-[#a1a1aa]">•</span>
+      <span class="font-mono text-[10px] text-[#71717a]">Build 2026.11.19.unified</span>
+    </div>
+  </footer>
 
   <!-- MODALS -->
   <div id="modal-cloud" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4" onclick="closeCloudModal()">
@@ -2850,8 +2899,6 @@
       </div>
     </div>
   </div>
-  null
-  null
   <div id="modal-rename" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4" onclick="closeRenameModal()">
     <div class="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl border border-[#d6cfc2] space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-[#eee9df] pb-3">
@@ -3575,6 +3622,28 @@
     </div>
   </div>
 
+  <!-- Modal: Tinjau Jawaban Siswa -->
+  <div id="modal-review-answers" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4" onclick="closeReviewModal()">
+    <div class="bg-white rounded-3xl border border-[#D5E9DC] max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl" onclick="event.stopPropagation()">
+      <div class="p-4 sm:p-6 border-b border-[#E8F1EC] flex items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#EAF5ED] text-[#1E5E3A]">Tinjauan Evaluasi Siswa</span>
+            <span class="text-xs font-bold text-emerald-700" id="review-modal-score-badge">100%</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-black text-[#0f172a] mt-1" id="review-modal-title">Judul Tugas</h3>
+          <p class="text-xs text-[#334155]" id="review-modal-meta">Siswa</p>
+        </div>
+        <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-[#f4f1ea] hover:bg-[#e7e2d8] text-[#334155] flex items-center justify-center font-bold text-base cursor-pointer shrink-0">✕</button>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1" id="review-modal-list"></div>
+      <div class="p-4 sm:p-5 border-t border-[#E8F1EC] bg-[#FAFDFB] rounded-b-3xl flex items-center justify-between gap-2">
+        <span class="text-xs text-[#475569]">Sekolah Cinta Kasih Tzu Chi • DaAi Learning Hub</span>
+        <button type="button" onclick="closeReviewModal()" class="px-4 py-2 rounded-xl bg-[#1E5E3A] hover:bg-[#164E30] tc-gradient text-white font-bold text-xs cursor-pointer shadow-xs">Tutup Pembahasan</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-media-picker" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center p-4" onclick="closeMediaPickerModal()">
     <div class="bg-white rounded-xl p-5 sm:p-6 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#d6cfc2] space-y-4" onclick="event.stopPropagation()">
       <!-- Modal Header -->
@@ -3715,14 +3784,6 @@
         </button>
       </div>
     </div>
-  </div>
-
-  <!-- Floating Version / Cloud Mode Badge (Bottom-Left) -->
-  <div id="lotus-version-badge" class="fixed bottom-3 left-3 z-40 bg-white/95 backdrop-blur border border-[#d6cfc2] shadow-sm rounded-full px-3 py-1 flex items-center gap-2 text-[11px] font-semibold text-[#57534e] select-none hover:border-[#1E5E3A] transition-colors" title="DaAi Learning Hub — Sekolah Cinta Kasih Tzu Chi">
-    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-    <span id="version-badge-text">v2026.11.17 • Cloud</span>
-    <span class="text-[#a1a1aa]">•</span>
-    <span class="font-mono text-[10px] text-[#71717a]">Build 2026.11.19.unified</span>
   </div>
 
   <!-- Unified Application Script -->
@@ -8404,6 +8465,42 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       filterStudentPosts('all');
     }
 
+    function quickLoginDemoStudent() {
+      if (window.LotusDB && typeof LotusDB.logoutTeacher === 'function') LotusDB.logoutTeacher();
+      currentTeacher = null;
+      if (typeof window !== 'undefined') window.currentTeacher = null;
+
+      let demoStudent = (window.LotusDB && typeof LotusDB.findStudentByIdentifier === 'function')
+        ? LotusDB.findStudentByIdentifier('kenjiro')
+        : null;
+
+      if (!demoStudent) {
+        demoStudent = {
+          id: 'stu-demo-1',
+          username: 'kenjiro',
+          name: 'Kenjiro Tan',
+          class: '5-A',
+          className: '5-A',
+          level: 'SD',
+          nisn: '50239101',
+          classroom_ids: ['cls-5a', 'cls-meihua']
+        };
+      }
+      const sessionProfile = {
+        ...demoStudent,
+        joined_at: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem('lotus_student_profile', JSON.stringify(sessionProfile));
+        sessionStorage.setItem('lotus_student_profile', JSON.stringify(sessionProfile));
+      } catch (e) {}
+      _activeStudentProfile = sessionProfile;
+      if (typeof window !== 'undefined') window._activeStudentProfile = sessionProfile;
+      updatePortalAuthNav();
+      initStudentDashboard();
+    }
+    if (typeof window !== 'undefined') window.quickLoginDemoStudent = quickLoginDemoStudent;
+
     function handleStudentPortalLogin(e) {
       if (e) e.preventDefault();
       const nameInput = document.getElementById('stu-gate-name');
@@ -8425,16 +8522,50 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       }
 
       // Single active role: clear teacher
-      if (window.LotusDB) LotusDB.logoutTeacher();
+      if (window.LotusDB && typeof LotusDB.logoutTeacher === 'function') LotusDB.logoutTeacher();
       currentTeacher = null;
       if (typeof window !== 'undefined') window.currentTeacher = null;
 
-      const studentProfile = {
+      // Match existing seeded/registered student by name or username if available
+      let matched = null;
+      if (window.LotusDB && typeof LotusDB.getStudents === 'function') {
+        matched = LotusDB.getStudents().find(s =>
+          (s.name && s.name.toLowerCase().trim() === name.toLowerCase()) ||
+          (s.username && s.username.toLowerCase().trim() === name.toLowerCase())
+        );
+      }
+
+      const studentProfile = matched ? {
+        ...matched,
+        class: className || matched.class || 'Sekolah Cinta Kasih Tzu Chi',
+        joined_pin: pin || '',
+        joined_at: new Date().toISOString()
+      } : {
+        id: 'stu-' + Date.now(),
         name: name,
+        username: name.toLowerCase().replace(/\s+/g, '_'),
         class: className || 'Sekolah Cinta Kasih Tzu Chi',
         joined_pin: pin,
+        classroom_ids: [],
         joined_at: new Date().toISOString()
       };
+
+      // If PIN matches a 6-digit classroom code, enroll student in that class
+      let launchedProj = null;
+      if (pin && window.LotusDB) {
+        if (typeof LotusDB.joinClassroom === 'function') {
+          const allCls = typeof LotusDB.getAllClassrooms === 'function' ? LotusDB.getAllClassrooms() : [];
+          const matchedCls = allCls.find(c => c.code === pin);
+          if (matchedCls) {
+            LotusDB.joinClassroom(pin, studentProfile);
+            if (!Array.isArray(studentProfile.classroom_ids)) studentProfile.classroom_ids = [];
+            if (!studentProfile.classroom_ids.includes(matchedCls.id)) studentProfile.classroom_ids.push(matchedCls.id);
+          }
+        }
+        if (typeof LotusDB.findProjectByPin === 'function') {
+          launchedProj = LotusDB.findProjectByPin(pin);
+        }
+      }
 
       try {
         localStorage.setItem('lotus_student_profile', JSON.stringify(studentProfile));
@@ -8446,11 +8577,8 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       updatePortalAuthNav();
       initStudentDashboard();
 
-      if (pin) {
-        let proj = LotusDB.findProjectByPin(pin);
-        if (proj) {
-          openCommunityPlayer(proj.id, name);
-        }
+      if (launchedProj) {
+        openCommunityPlayer(launchedProj.id, name);
       }
     }
 
@@ -8476,70 +8604,330 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       }
     }
 
-    function renderStudentAssignments() {
-      const container = document.getElementById('student-assignments-container');
-      if (!container) return;
-      const allProjects = LotusDB.getAllProjects();
-      const activeProjects = allProjects.filter(p => !p.is_deleted && p.is_public !== false).slice(0, 8);
+    function getStudentTemplateLabel(tpl) {
+      if (typeof LotusI18n !== 'undefined' && typeof LotusI18n.getTemplateName === 'function') {
+        return LotusI18n.getTemplateName(tpl || 'quiz');
+      }
+      return tpl || 'Aktivitas Interaktif';
+    }
 
-      if (activeProjects.length === 0) {
-        container.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-[#78716c] bg-white rounded-xl border border-[#e5dfd3]">Belum ada tugas aktif saat ini. Masukkan PIN game untuk bergabung!</div>';
+    function renderStudentAssignments() {
+      const container = document.getElementById('active-assignments-grid') || document.getElementById('student-assignments-container');
+      if (!container || typeof LotusDB === 'undefined') return;
+
+      const subjectFilter = document.getElementById('filter-subject')?.value || 'all';
+      const allAssignments = typeof LotusDB.getAllAssignments === 'function' ? LotusDB.getAllAssignments() : [];
+      const myClasses = (_activeStudentProfile && typeof LotusDB.getStudentClassrooms === 'function')
+        ? LotusDB.getStudentClassrooms(_activeStudentProfile)
+        : [];
+      const myClassIds = new Set(myClasses.map(c => c.id));
+      const stuIds = _activeStudentProfile ? [
+        _activeStudentProfile.id,
+        _activeStudentProfile.username,
+        _activeStudentProfile.nisn,
+        _activeStudentProfile.name
+      ].filter(Boolean).map(x => String(x).toLowerCase().trim()) : [];
+
+      let activeList = allAssignments.filter(a => {
+        if (a.status && a.status !== 'active') return false;
+        if (Array.isArray(a.classroom_ids) && a.classroom_ids.length > 0 && myClassIds.size > 0) {
+          const inClass = a.classroom_ids.some(cid => myClassIds.has(cid));
+          if (!inClass) return false;
+        }
+        if (Array.isArray(a.target_student_ids) && a.target_student_ids.length > 0 && stuIds.length > 0) {
+          const targeted = a.target_student_ids.some(tid => stuIds.includes(String(tid).toLowerCase().trim()));
+          if (!targeted) return false;
+        }
+        if (subjectFilter !== 'all') {
+          const proj = a.project_id ? LotusDB.getProjectById(a.project_id) : null;
+          const subj = a.subject || (proj ? proj.subject : '') || '';
+          if (subj !== subjectFilter) return false;
+        }
+        return true;
+      });
+
+      const badgeActive = document.getElementById('badge-tab-active-count');
+      const statActive = document.getElementById('stat-active-count');
+      if (badgeActive) badgeActive.textContent = activeList.length;
+      if (statActive) statActive.textContent = activeList.length;
+
+      if (activeList.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-[#D5E9DC] p-8 sm:p-10 text-center space-y-3 custom-card-shadow">
+            <div class="w-14 h-14 rounded-2xl bg-[#EAF5ED] text-[#1E5E3A] flex items-center justify-center text-3xl mx-auto">🎉</div>
+            <h3 class="text-base font-extrabold text-[#0f172a]">Tidak Ada Tugas Aktif pada Filter Ini</h3>
+            <p class="text-xs text-[#475569] max-w-md mx-auto">Masukkan 6-digit Game PIN di atas, ubah filter mata pelajaran, atau eksplorasi Ruang Belajar Mandiri.</p>
+            <button type="button" onclick="switchStudentTab('media')"
+              class="px-4 py-2 rounded-xl bg-[#1E5E3A] hover:bg-[#164E30] tc-gradient text-white font-bold text-xs shadow-xs cursor-pointer">
+              Buka Ruang Belajar Mandiri ➔
+            </button>
+          </div>
+        `;
         return;
       }
 
-      container.innerHTML = activeProjects.map(p => {
-        const tplName = LotusI18n.getTemplateName(p.template_type || 'quiz');
+      const sName = _activeStudentProfile ? _activeStudentProfile.name : 'Siswa';
+      const sClass = _activeStudentProfile ? (_activeStudentProfile.class || '-') : '-';
+
+      container.innerHTML = activeList.map(asg => {
+        const proj = asg.project_id ? LotusDB.getProjectById(asg.project_id) : null;
+        const subject = asg.subject || (proj ? proj.subject : 'Umum');
+        const hasSubmitted = (typeof LotusDB.hasStudentSubmittedLocally === 'function')
+          ? LotusDB.hasStudentSubmittedLocally(asg.id, sName)
+          : false;
+
+        let deadlineBadge = '<span class="text-[#475569] bg-[#F4F7F5] px-2 py-0.5 rounded text-[11px] font-semibold">Tanpa Tenggat</span>';
+        if (asg.deadline) {
+          const dDate = new Date(asg.deadline);
+          if (!isNaN(dDate.getTime())) {
+            const isUrgent = (dDate.getTime() - Date.now()) < (86400000 * 2);
+            const formatted = dDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            deadlineBadge = isUrgent
+              ? `<span class="text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded text-[11px] font-extrabold">⏰ ${formatted}</span>`
+              : `<span class="text-[#1E5E3A] bg-[#EAF5ED] border border-[#BCE1C9] px-2.5 py-0.5 rounded text-[11px] font-bold">📅 ${formatted}</span>`;
+          }
+        }
+        const tplName = getStudentTemplateLabel(asg.template_type || (proj ? proj.template_type : 'quiz'));
+        const playUrl = `play.html?assign=${encodeURIComponent(asg.id)}&student=${encodeURIComponent(sName)}&class=${encodeURIComponent(sClass)}`;
+
         return `
-          <div class="bg-white rounded-xl border border-[#e5dfd3] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-[11px] font-bold text-[#57534e]">
-                <span class="text-[#1E5E3A]">${escapeHtml(p.level || 'SD')} · ${escapeHtml(p.subject || 'Umum')}</span>
-                <span class="font-mono bg-[#EAF5ED] text-[#1E5E3A] px-2 py-0.5 rounded">PIN: ${escapeHtml(p.pin || '')}</span>
+          <div class="bg-white rounded-3xl border-2 border-[#D5E9DC] hover:border-[#1E5E3A] p-5 custom-card-shadow flex flex-col justify-between gap-4 transition-all group">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#EAF5ED] text-[#1E5E3A] border border-[#BCE1C9]">${escapeHtml(subject)}</span>
+                ${deadlineBadge}
               </div>
-              <h4 class="font-bold text-sm sm:text-base text-[#18181b] line-clamp-2">${escapeHtml(p.title)}</h4>
-              <p class="text-xs text-[#78716c]">${tplName} · ${p.questions?.length || 0} Soal</p>
+              <div>
+                <h3 class="text-base font-extrabold text-[#0f172a] group-hover:text-[#1E5E3A] transition-colors leading-snug">${escapeHtml(asg.title)}</h3>
+                <p class="text-xs text-[#475569] mt-1">👨‍🏫 Guru: <strong class="text-[#0f172a]">${escapeHtml(asg.teacher_name || 'Guru Cinta Kasih')}</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+                <span class="px-2.5 py-1 rounded-lg bg-[#F4F7F5] text-[#355342] font-semibold border border-[#E2ECE5]">🎮 ${escapeHtml(tplName)}</span>
+                ${asg.allow_multiple ? '<span class="text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-bold border border-emerald-200">Boleh Mengulang</span>' : '<span class="text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-medium">1x Kesempatan</span>'}
+              </div>
             </div>
-            <button type="button" onclick="openGamePlayer('${escapeHtml(p.id)}', true)"
-              class="w-full py-2.5 rounded-lg bg-[#1E5E3A] hover:bg-[#2C6E49] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors">
-              <span class="ui-sprite ui-xs ui-play"></span>
-              <span>Kerjakan Tugas</span>
-            </button>
+            <div class="pt-3 border-t border-[#E8F1EC] flex items-center justify-between gap-2">
+              ${hasSubmitted && !asg.allow_multiple
+                ? `<span class="text-xs font-bold text-emerald-700">✅ Sudah Dikerjakan</span>
+                   <button type="button" onclick="reviewCompletedSubmissionByAssignment('${escapeHtml(asg.id)}')"
+                     class="py-2 px-3 rounded-xl bg-[#EAF5ED] text-[#1E5E3A] hover:bg-[#1E5E3A] hover:text-white font-bold text-xs transition-colors cursor-pointer">Tinjau Skor ➔</button>`
+                : `<a href="${playUrl}"
+                     class="w-full py-2.5 px-4 rounded-xl bg-[#1E5E3A] hover:bg-[#164E30] tc-gradient text-white font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                     <span>${hasSubmitted ? 'Kerjakan Lagi' : 'Mulai Kerjakan Tugas'}</span>
+                     <span>➔</span>
+                   </a>`
+              }
+            </div>
           </div>
         `;
       }).join('');
     }
+    if (typeof window !== 'undefined') window.renderStudentAssignments = renderStudentAssignments;
+
+    function filterActiveAssignments() {
+      renderStudentAssignments();
+    }
+    if (typeof window !== 'undefined') window.filterActiveAssignments = filterActiveAssignments;
 
     function renderStudentHistory() {
-      const container = document.getElementById('student-history-container');
-      if (!container) return;
-      container.innerHTML = `
-        <div class="bg-white rounded-xl border border-[#e5dfd3] p-6 text-center space-y-2">
-          <div class="text-2xl">🌟</div>
-          <h4 class="font-bold text-sm text-[#18181b]">Riwayat Pengerjaan Tugas</h4>
-          <p class="text-xs text-[#78716c]">Tugas yang telah selesai dikerjakan akan tersimpan di sini dengan nilai dan ulasan.</p>
-        </div>
-      `;
-    }
+      const tbody = document.getElementById('history-submissions-tbody');
+      const legacyContainer = document.getElementById('student-history-container');
+      const allSubmissions = (typeof LotusDB !== 'undefined' && typeof LotusDB.getAllSubmissions === 'function') ? LotusDB.getAllSubmissions() : [];
+      const activeName = (_activeStudentProfile && _activeStudentProfile.name) ? _activeStudentProfile.name.toLowerCase().trim() : '';
 
-    function switchStudentTab(tab) {
-      _studentCurrentTab = tab;
-      const tabActive = document.getElementById('tab-btn-active');
-      const tabHistory = document.getElementById('tab-btn-history');
-      const viewActive = document.getElementById('student-assignments-container');
-      const viewHistory = document.getElementById('student-history-container');
+      const mySubmissions = allSubmissions.filter(s =>
+        !activeName ||
+        !s.student_name ||
+        s.student_name.toLowerCase().trim() === activeName
+      );
 
-      if (tab === 'history') {
-        if (tabActive) tabActive.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-[#57534e] hover:bg-[#f4f1ea] transition-colors cursor-pointer';
-        if (tabHistory) tabHistory.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#1E5E3A] text-white transition-colors cursor-pointer';
-        if (viewActive) viewActive.classList.add('hidden');
-        if (viewHistory) viewHistory.classList.remove('hidden');
+      const badgeHistory = document.getElementById('badge-tab-history-count');
+      const statCompleted = document.getElementById('stat-completed-count');
+      const statAvg = document.getElementById('stat-avg-score');
+      const statStars = document.getElementById('stat-stars-label');
+
+      if (badgeHistory) badgeHistory.textContent = mySubmissions.length;
+      if (statCompleted) statCompleted.textContent = mySubmissions.length;
+
+      if (mySubmissions.length > 0) {
+        const sum = mySubmissions.reduce((acc, curr) => acc + (curr.percentage ?? Math.round(((curr.score || 0) / (curr.max_score || 1)) * 100)), 0);
+        const avg = Math.round(sum / mySubmissions.length);
+        if (statAvg) statAvg.textContent = `${avg}%`;
+        if (statStars) {
+          statStars.textContent = avg >= 90 ? '⭐⭐⭐ Sangat Unggul' : (avg >= 75 ? '⭐⭐ Terpuji' : '⭐ Terus Bersemangat');
+        }
       } else {
-        if (tabActive) tabActive.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#1E5E3A] text-white transition-colors cursor-pointer';
-        if (tabHistory) tabHistory.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-[#57534e] hover:bg-[#f4f1ea] transition-colors cursor-pointer';
-        if (viewActive) viewActive.classList.remove('hidden');
-        if (viewHistory) viewHistory.classList.add('hidden');
+        if (statAvg) statAvg.textContent = '0%';
+        if (statStars) statStars.textContent = 'Siap Memulai';
+      }
+
+      if (tbody) {
+        if (mySubmissions.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 text-center text-xs text-[#475569]">
+                Belum ada riwayat pengerjaan tugas. Selesaikan tugas di tab Tugas Aktif untuk melihat riwayat skor di sini.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = mySubmissions.map(sub => {
+          const asg = LotusDB.getAssignmentById(sub.assignment_id);
+          const proj = (asg && asg.project_id) ? LotusDB.getProjectById(asg.project_id) : null;
+          const title = sub.assignment_title || (asg ? asg.title : 'Penugasan Pembelajaran');
+          const subject = (asg && asg.subject) || (proj && proj.subject) || 'Umum';
+          const percent = sub.percentage ?? Math.round(((sub.score || 0) / (sub.max_score || 1)) * 100);
+          let scoreClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          if (percent < 70) scoreClass = 'bg-rose-50 text-rose-700 border-rose-200';
+          else if (percent < 85) scoreClass = 'bg-amber-50 text-amber-800 border-amber-200';
+
+          const createdDate = sub.created_at ? new Date(sub.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+          const durSec = sub.time_taken_seconds || 0;
+          const durationText = durSec > 60 ? `${Math.floor(durSec / 60)}m ${durSec % 60}s` : `${durSec}s`;
+
+          return `
+            <tr class="hover:bg-[#F9FCFA] transition-colors">
+              <td class="py-3 px-4 font-bold text-[#0f172a]">${escapeHtml(title)}</td>
+              <td class="py-3 px-4 font-semibold text-[#334155]">${escapeHtml(subject)}</td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full font-black text-xs border ${scoreClass}">${percent}% (${sub.score || 0}/${sub.max_score || 0})</span>
+              </td>
+              <td class="py-3 px-4 text-[#475569] text-[11px] font-medium">${createdDate}</td>
+              <td class="py-3 px-4 text-center text-[#475569] font-mono text-[11px]">${durationText}</td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" onclick="openReviewModalById('${escapeHtml(sub.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-[#EAF5ED] hover:bg-[#1E5E3A] text-[#1E5E3A] hover:text-white font-bold text-xs transition-colors cursor-pointer shadow-2xs">
+                  🔍 Tinjau Jawaban
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else if (legacyContainer) {
+        legacyContainer.innerHTML = '<div class="bg-white rounded-xl border border-[#e5dfd3] p-6 text-center text-xs text-[#475569]">Riwayat pengerjaan tersimpan.</div>';
       }
     }
+    if (typeof window !== 'undefined') window.renderStudentHistory = renderStudentHistory;
+
+    function switchStudentTab(tab) {
+      _studentCurrentTab = ['active', 'history', 'media'].includes(tab) ? tab : 'active';
+      const btnActive = document.getElementById('tab-btn-active');
+      const btnHistory = document.getElementById('tab-btn-history');
+      const btnMedia = document.getElementById('tab-btn-media');
+
+      const viewActive = document.getElementById('view-tab-active');
+      const viewHistory = document.getElementById('view-tab-history');
+      const viewMedia = document.getElementById('view-tab-media');
+
+      const badgeActive = document.getElementById('badge-tab-active-count');
+      const badgeHistory = document.getElementById('badge-tab-history-count');
+
+      const baseInactive = 'tab-inactive px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer flex-1 sm:flex-initial justify-center';
+      const baseActive = 'tab-active bg-[#1E5E3A] text-white px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer flex-1 sm:flex-initial justify-center';
+
+      if (btnActive) btnActive.className = (_studentCurrentTab === 'active') ? baseActive : baseInactive;
+      if (btnHistory) btnHistory.className = (_studentCurrentTab === 'history') ? baseActive : baseInactive;
+      if (btnMedia) {
+        btnMedia.className = (_studentCurrentTab === 'media')
+          ? 'tab-active bg-[#1E5E3A] text-white px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer w-full sm:w-auto justify-center'
+          : 'tab-inactive px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer w-full sm:w-auto justify-center';
+      }
+
+      if (badgeActive) {
+        badgeActive.className = (_studentCurrentTab === 'active')
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF5ED] text-[#1E5E3A]';
+      }
+      if (badgeHistory) {
+        badgeHistory.className = (_studentCurrentTab === 'history')
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF5ED] text-[#1E5E3A]';
+      }
+
+      if (viewActive) viewActive.classList.toggle('hidden', _studentCurrentTab !== 'active');
+      if (viewHistory) viewHistory.classList.toggle('hidden', _studentCurrentTab !== 'history');
+      if (viewMedia) viewMedia.classList.toggle('hidden', _studentCurrentTab !== 'media');
+    }
+    if (typeof window !== 'undefined') window.switchStudentTab = switchStudentTab;
+
+    function refreshStudentData() {
+      initStudentDashboard();
+    }
+    if (typeof window !== 'undefined') window.refreshStudentData = refreshStudentData;
+
+    function openReviewModalById(subId) {
+      if (typeof LotusDB === 'undefined') return;
+      const sub = LotusDB.getAllSubmissions().find(s => s.id === subId);
+      if (!sub) return;
+      const asg = LotusDB.getAssignmentById(sub.assignment_id);
+      const title = sub.assignment_title || (asg ? asg.title : 'Penugasan Pembelajaran');
+      const percent = sub.percentage ?? Math.round(((sub.score || 0) / (sub.max_score || 1)) * 100);
+
+      const titleEl = document.getElementById('review-modal-title');
+      const scoreEl = document.getElementById('review-modal-score-badge');
+      const metaEl = document.getElementById('review-modal-meta');
+      const listEl = document.getElementById('review-modal-list');
+
+      if (titleEl) titleEl.textContent = title;
+      if (scoreEl) scoreEl.textContent = `Nilai Akhir: ${percent}% (${sub.score || 0}/${sub.max_score || 0})`;
+      if (metaEl) metaEl.textContent = `Siswa: ${sub.student_name || (_activeStudentProfile?.name || '-')} • Kelas ${sub.student_class || (_activeStudentProfile?.class || '-')}`;
+
+      const answers = Array.isArray(sub.answers_summary) ? sub.answers_summary : [];
+      if (listEl) {
+        listEl.innerHTML = answers.length === 0
+          ? '<div class="p-4 rounded-xl bg-[#F4F7F5] text-xs text-center text-[#475569]">Catatan butir jawaban detail tidak tersimpan untuk latihan ini.</div>'
+          : answers.map((ans, idx) => {
+              const isCorrect = ans.isCorrect === true || ans.isCorrect === 'true';
+              return `
+                <div class="p-3.5 rounded-2xl border ${isCorrect ? 'border-[#CDE3D5] bg-[#FBFDFB]' : 'border-rose-200 bg-rose-50/30'} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-[#0f172a]">Soal #${idx + 1}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${isCorrect ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${isCorrect ? '✅ Jawaban Benar' : '❌ Kurang Tepat'}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-[#1e293b]">${escapeHtml(ans.question || 'Pertanyaan')}</p>
+                  <div class="text-[11px] grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
+                    <div><span class="text-[#475569]">Jawabanmu:</span> <strong class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'} ml-1">${escapeHtml(ans.studentAnswer || '-')}</strong></div>
+                    ${!isCorrect ? `<div><span class="text-[#475569]">Kunci Benar:</span> <strong class="text-emerald-800 ml-1">${escapeHtml(ans.correctAnswer || '-')}</strong></div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+      document.getElementById('modal-review-answers')?.classList.remove('hidden');
+    }
+    if (typeof window !== 'undefined') window.openReviewModalById = openReviewModalById;
+
+    function reviewCompletedSubmissionByAssignment(asgId) {
+      if (typeof LotusDB === 'undefined') return;
+      const activeName = (_activeStudentProfile && _activeStudentProfile.name) ? _activeStudentProfile.name.toLowerCase().trim() : '';
+      const sub = LotusDB.getAllSubmissions().find(s => s.assignment_id === asgId && (!activeName || !s.student_name || s.student_name.toLowerCase().trim() === activeName));
+      if (sub) openReviewModalById(sub.id);
+    }
+    if (typeof window !== 'undefined') window.reviewCompletedSubmissionByAssignment = reviewCompletedSubmissionByAssignment;
+
+    function closeReviewModal() {
+      document.getElementById('modal-review-answers')?.classList.add('hidden');
+    }
+    if (typeof window !== 'undefined') window.closeReviewModal = closeReviewModal;
+
+    function showCharDetails(char, pinyin, title, desc) {
+      const hEl = document.getElementById('detail-char-hanzi');
+      const tEl = document.getElementById('detail-char-title');
+      const pEl = document.getElementById('detail-char-pinyin');
+      const dEl = document.getElementById('detail-char-desc');
+      if (hEl) hEl.textContent = char;
+      if (tEl) tEl.textContent = title;
+      if (pEl) pEl.textContent = pinyin;
+      if (dEl) dEl.textContent = desc;
+    }
+    if (typeof window !== 'undefined') window.showCharDetails = showCharDetails;
+
+    function openHanziInLab() {
+      window.open('tools/mandarin/strokes.html', '_blank');
+    }
+    if (typeof window !== 'undefined') window.openHanziInLab = openHanziInLab;
 
     function handleStudentPinSubmit(e) {
       if (e) e.preventDefault();
@@ -9843,6 +10231,14 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     }
 
     // TULIS AGENDA HARIAN MODAL
+    function getLocalDateYMD(dateObj = new Date()) {
+      const d = (dateObj instanceof Date) ? dateObj : new Date(dateObj);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
     function openWriteAgendaModal(classId) {
       _activeAgendaClassId = classId;
       let classroom = null;
@@ -9860,7 +10256,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       document.getElementById('agenda-modal-class-code').textContent = `PIN: ${classroom.code}`;
 
       // Default date: today
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateYMD();
       const datePicker = document.getElementById('agenda-modal-date');
       datePicker.value = today;
 
@@ -10302,7 +10698,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     // =========================================================================
     // STUDENT CLASSROOM JOIN & DAILY AGENDA MODULE
     // =========================================================================
-    let _studentAgendaDate = new Date().toISOString().split('T')[0];
+    let _studentAgendaDate = getLocalDateYMD();
     let _studentActiveFilter = 'all';
 
     async function handleStudentJoinClass(e) {
@@ -10374,16 +10770,17 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
     }
 
     function navigateStudentAgendaDate(diffDays) {
-      const cur = new Date(_studentAgendaDate + 'T00:00:00');
+      const p = _studentAgendaDate.split('-');
+      const cur = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
       cur.setDate(cur.getDate() + diffDays);
-      _studentAgendaDate = cur.toISOString().split('T')[0];
+      _studentAgendaDate = getLocalDateYMD(cur);
       const picker = document.getElementById('student-agenda-date-picker');
       if (picker) picker.value = _studentAgendaDate;
       renderStudentAgendaSection();
     }
 
     function setStudentAgendaDateToday() {
-      _studentAgendaDate = new Date().toISOString().split('T')[0];
+      _studentAgendaDate = getLocalDateYMD();
       const picker = document.getElementById('student-agenda-date-picker');
       if (picker) picker.value = _studentAgendaDate;
       renderStudentAgendaSection();
@@ -10406,7 +10803,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
 
       // Format Indonesian date display
       const d = new Date(_studentAgendaDate + 'T00:00:00');
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateYMD();
       const isToday = _studentAgendaDate === todayStr;
       const dateFormatted = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       if (dateDisplay) {
@@ -10550,27 +10947,27 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         return `
           <tr onclick="openAgendaDetailModal('${escapeHtml(item.id)}')"
             class="hover:bg-emerald-50/50 cursor-pointer border-b border-[#e2e8f0] transition-colors group">
-            <td class="py-2.5 px-2.5 text-center font-bold text-[#0f172a] align-top text-xs w-10">
+            <td class="py-2 px-1.5 sm:px-2.5 text-center font-bold text-[#0f172a] align-top text-[11px] sm:text-xs w-7 sm:w-10">
               ${idx + 1}.
             </td>
-            <td class="py-2.5 px-3 align-top w-28 sm:w-36">
+            <td class="py-2 px-1.5 sm:px-3 align-top w-[76px] sm:w-36">
               <div class="font-extrabold text-xs text-[#0f172a] flex flex-col gap-1">
                 <span>${escapeHtml(catName)}</span>
                 ${hasExtras ? `<div class="flex items-center gap-1 flex-wrap">${extrasPills}</div>` : ''}
               </div>
             </td>
-            <td class="py-2.5 px-3 align-top">
+            <td class="py-2 px-1.5 sm:px-3 align-top">
               <div class="font-semibold text-xs sm:text-sm text-[#1e293b] leading-relaxed">
                 ${escapeHtml(isiText)}
               </div>
             </td>
-            <td class="py-2.5 px-3 align-top text-right w-36 sm:w-48">
+            <td class="py-2 px-1.5 sm:px-3 align-top text-right w-[86px] sm:w-48">
               <div class="text-[11px] sm:text-xs ${isRed ? 'text-rose-600 font-extrabold' : 'text-[#475569] font-medium'} leading-tight">
                 ${escapeHtml(timeText)}
               </div>
             </td>
-            <td class="py-2.5 px-2.5 text-center align-top w-14">
-              <span class="inline-block px-2 py-1 rounded bg-[#EAF5ED] group-hover:bg-[#d5e9dc] text-[#1E5E3A] font-bold text-[11px] transition-colors">
+            <td class="py-2 px-1 sm:px-2.5 text-center align-top w-11 sm:w-14">
+              <span class="inline-block px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-[#EAF5ED] group-hover:bg-[#d5e9dc] text-[#1E5E3A] font-bold text-[10px] sm:text-[11px] transition-colors">
                 Lihat
               </span>
             </td>
@@ -10583,11 +10980,11 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="bg-[#f8fafc] text-[#334155] font-black text-[11px] border-b border-[#cbd5e1] uppercase tracking-wider">
-                <th class="py-2.5 px-2.5 text-center w-10">No</th>
-                <th class="py-2.5 px-3 w-28 sm:w-36">Jenis Agenda</th>
-                <th class="py-2.5 px-3">Isi Agenda / Perintah</th>
-                <th class="py-2.5 px-3 text-right w-36 sm:w-48">Waktu / Batas</th>
-                <th class="py-2.5 px-2.5 text-center w-14">Aksi</th>
+                <th class="py-2 px-1.5 sm:px-2.5 text-center w-7 sm:w-10">No</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[76px] sm:w-36">Jenis</th>
+                <th class="py-2 px-1.5 sm:px-3">Agenda</th>
+                <th class="py-2 px-1.5 sm:px-3 text-right w-[86px] sm:w-48">Waktu</th>
+                <th class="py-2 px-1.5 sm:px-2.5 text-center w-11 sm:w-14">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#e2e8f0]">
@@ -10663,27 +11060,27 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         return `
           <tr onclick="openAgendaDetailModal('${escapeHtml(item.id || item.agenda_id)}')"
             class="hover:bg-emerald-50/50 cursor-pointer border-b border-[#e2e8f0] transition-colors group">
-            <td class="py-2.5 px-2.5 text-center font-bold text-[#0f172a] align-top text-xs w-10">
+            <td class="py-2 px-1.5 sm:px-2.5 text-center font-bold text-[#0f172a] align-top text-[11px] sm:text-xs w-7 sm:w-10">
               ${idx + 1}.
             </td>
-            <td class="py-2.5 px-3 align-top w-28 sm:w-36">
+            <td class="py-2 px-1.5 sm:px-3 align-top w-[76px] sm:w-36">
               <div class="font-extrabold text-xs text-[#0f172a] flex flex-col gap-1">
                 <span>${escapeHtml(catName)}</span>
                 ${hasExtras ? '<span class="text-[10px] font-bold text-[#1E5E3A] bg-[#EAF5ED] px-1.5 py-0.5 rounded border border-[#BCE1C9]">🎮 Kerjakan</span>' : ''}
               </div>
             </td>
-            <td class="py-2.5 px-3 align-top">
+            <td class="py-2 px-1.5 sm:px-3 align-top">
               <div class="font-semibold text-xs sm:text-sm text-[#1e293b] leading-relaxed">
                 ${escapeHtml(isiText)}
               </div>
             </td>
-            <td class="py-2.5 px-3 align-top text-right w-36 sm:w-48">
+            <td class="py-2 px-1.5 sm:px-3 align-top text-right w-[86px] sm:w-48">
               <div class="text-[11px] sm:text-xs ${isRed ? 'text-rose-600 font-extrabold' : 'text-[#475569] font-medium'} leading-tight">
                 ${escapeHtml(timeText)}
               </div>
             </td>
-            <td class="py-2.5 px-2.5 text-center align-top w-14">
-              <span class="inline-block px-2 py-1 rounded bg-[#EAF5ED] group-hover:bg-[#d5e9dc] text-[#1E5E3A] font-bold text-[11px] transition-colors">
+            <td class="py-2 px-1 sm:px-2.5 text-center align-top w-11 sm:w-14">
+              <span class="inline-block px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-[#EAF5ED] group-hover:bg-[#d5e9dc] text-[#1E5E3A] font-bold text-[10px] sm:text-[11px] transition-colors">
                 Lihat
               </span>
             </td>
@@ -10696,11 +11093,11 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="bg-[#f8fafc] text-[#334155] font-black text-[11px] border-b border-[#cbd5e1] uppercase tracking-wider">
-                <th class="py-2.5 px-2.5 text-center w-10">No</th>
-                <th class="py-2.5 px-3 w-28 sm:w-36">Jenis Agenda</th>
-                <th class="py-2.5 px-3">Isi Agenda / Tugas</th>
-                <th class="py-2.5 px-3 text-right w-36 sm:w-48">Waktu / Batas</th>
-                <th class="py-2.5 px-2.5 text-center w-14">Aksi</th>
+                <th class="py-2 px-1.5 sm:px-2.5 text-center w-7 sm:w-10">No</th>
+                <th class="py-2 px-1.5 sm:px-3 w-[76px] sm:w-36">Jenis</th>
+                <th class="py-2 px-1.5 sm:px-3">Agenda / Tugas</th>
+                <th class="py-2 px-1.5 sm:px-3 text-right w-[86px] sm:w-48">Waktu</th>
+                <th class="py-2 px-1.5 sm:px-2.5 text-center w-11 sm:w-14">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#e2e8f0]">
@@ -10910,7 +11307,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
         else return;
       }
 
-      _shareAgendaDate = dateStr || (document.getElementById('agenda-modal-date')?.value) || new Date().toISOString().split('T')[0];
+      _shareAgendaDate = dateStr || (document.getElementById('agenda-modal-date')?.value) || getLocalDateYMD();
       const classroom = LotusDB.getClassroomById(_shareAgendaClassId);
       if (!classroom) return;
 

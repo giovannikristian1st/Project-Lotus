@@ -273,7 +273,7 @@
         lblIdentifier.innerHTML = 'Nomor Induk / NISN atau Email Murid <span class="text-red-500">*</span>';
         inputIdentifier.placeholder = 'Contoh: 50239101 atau kenjiro@cintakasih.sch.id';
         btnLabel.textContent = 'Masuk ke Dashboard Murid';
-        targetBadge.textContent = '➔ student-dashboard.html';
+        targetBadge.textContent = '➔ Portal Murid (index.html#tab=student-dashboard)';
       }
     }
 
@@ -352,7 +352,7 @@
           if (res.success) {
             showAlert('success', `Selamat datang, ${res.student.name}! Membuka Dashboard Murid...`);
             setTimeout(() => {
-              window.location.href = 'student-dashboard.html';
+              window.location.href = 'index.html#tab=student-dashboard';
             }, 600);
           } else {
             // Check if perhaps user is a teacher
@@ -396,9 +396,9 @@
       LotusDB.setCurrentStudent(demoStudent, true);
       document.getElementById('login-identifier').value = demoStudent.nisn || demoStudent.email;
       document.getElementById('login-password').value = 'demo';
-      showAlert('success', `Berhasil! Masuk sebagai ${demoStudent.name} (Kelas ${demoStudent.class}). Mengarahkan ke student-dashboard.html...`);
+      showAlert('success', `Berhasil! Masuk sebagai ${demoStudent.name} (Kelas ${demoStudent.class}). Mengarahkan ke Portal Murid...`);
       setTimeout(() => {
-        window.location.href = 'student-dashboard.html';
+        window.location.href = 'index.html#tab=student-dashboard';
       }, 500);
     }
 

@@ -416,7 +416,7 @@
     function handleGameMessage(event) {
       if (!event.data) return;
       if (event.data.type === 'EXIT_GAME') {
-        window.location.href = 'student-dashboard.html';
+        window.location.href = 'index.html#tab=student-dashboard';
         return;
       } else if (event.data.type === 'GAME_OVER') {
         lastGameResult = event.data;

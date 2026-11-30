@@ -928,51 +928,82 @@ class LocalDatabase {
     return copy;
   }
 
+  _getAllPresetProjects() {
+    return [
+      ...INITIAL_PROJECTS,
+      SKELETON_PROJECT,
+      ...(typeof generateMeihuaPresets === 'function' ? generateMeihuaPresets() : [])
+    ];
+  }
+
+  getDeletedPresetIds() {
+    try {
+      const list = JSON.parse(localStorage.getItem('lotus_deleted_preset_ids') || '[]');
+      return new Set(Array.isArray(list) ? list.filter(Boolean) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  markDeletedPresetIds(ids) {
+    const arr = Array.isArray(ids) ? ids : [ids];
+    const clean = arr.filter(Boolean);
+    if (clean.length === 0) return;
+    const set = this.getDeletedPresetIds();
+    clean.forEach(id => set.add(id));
+    try {
+      localStorage.setItem('lotus_deleted_preset_ids', JSON.stringify(Array.from(set)));
+    } catch (e) {}
+  }
+
+  unmarkDeletedPresetIds(ids) {
+    const arr = Array.isArray(ids) ? ids : [ids];
+    const clean = arr.filter(Boolean);
+    if (clean.length === 0) return;
+    const set = this.getDeletedPresetIds();
+    let changed = false;
+    clean.forEach(id => {
+      if (set.delete(id)) changed = true;
+    });
+    if (changed) {
+      try {
+        localStorage.setItem('lotus_deleted_preset_ids', JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
+  }
+
   ensureMeihuaPresets() {
     try {
       const all = this.getAllProjects();
+      const deletedPresetIds = this.getDeletedPresetIds();
       let hasChanges = false;
       const existingMap = new Map();
       all.forEach((p, idx) => {
         if (p && p.id) existingMap.set(p.id, idx);
       });
-      
-      const allPresets = [
-        ...INITIAL_PROJECTS,
-        SKELETON_PROJECT,
-        ...(typeof generateMeihuaPresets === 'function' ? generateMeihuaPresets() : [])
-      ];
+
+      const allPresets = this._getAllPresetProjects();
 
       for (const preset of allPresets) {
-        if (!preset || !preset.id) continue;
+        if (!preset || !preset.id || deletedPresetIds.has(preset.id)) continue;
         const norm = this.normalizeProjectMeta(preset);
         if (!existingMap.has(preset.id)) {
           all.push(norm);
           existingMap.set(preset.id, all.length - 1);
           hasChanges = true;
         } else {
-          // If already in list but private or deleted, heal it to public & active
+          // Heal legacy preset questions or accidental private visibility, while preserving Recycle Bin state
           const idx = existingMap.get(preset.id);
           const current = all[idx];
           const hasOldText = current.questions && current.questions.some(q => q.text && q.text.includes('Pilih'));
-          if (hasOldText || current.is_deleted || current.is_public === false || current.visibility === 'private' || current.is_private) {
+          const needsVisibilityHeal = current.is_public === false || current.visibility === 'private' || current.is_private;
+          if (hasOldText || needsVisibilityHeal) {
             all[idx] = {
               ...current,
               ...norm,
-              questions: norm.questions,
-              is_deleted: false,
-              is_public: true,
-              visibility: 'public',
-              is_private: false
-            };
-            hasChanges = true;
-            continue;
-          }
-          if (current.is_deleted || current.is_public === false || current.visibility === 'private' || current.is_private) {
-            all[idx] = {
-              ...current,
-              ...norm,
-              is_deleted: false,
+              questions: hasOldText ? norm.questions : (current.questions || norm.questions),
+              is_deleted: Boolean(current.is_deleted),
+              deleted_at: current.is_deleted ? (current.deleted_at || null) : null,
               is_public: true,
               visibility: 'public',
               is_private: false
@@ -981,7 +1012,7 @@ class LocalDatabase {
           }
         }
       }
-      
+
       if (hasChanges) {
         localStorage.setItem('lotus_projects', JSON.stringify(all));
       }
@@ -1018,15 +1049,28 @@ class LocalDatabase {
         currentProjects = JSON.parse(existingProjectsRaw || '[]');
       } catch (e) {}
       const oldMockTeacherIds = ['t-1', 't-2', 't-3', 't-4', 't-5', 't-6', 't-7', 't-8', 't-9', 't-10'];
-      const allPresets = [...INITIAL_PROJECTS, SKELETON_PROJECT, ...(typeof generateMeihuaPresets === 'function' ? generateMeihuaPresets() : [])];
+      const allPresets = this._getAllPresetProjects();
+      const deletedPresetIds = this.getDeletedPresetIds();
+      const currentById = new Map(currentProjects.filter(p => p && p.id).map(p => [p.id, p]));
       const defaultIds = allPresets.map(p => p.id);
+      // Preserve soft-delete state of seeded presets across seed migrations
+      const activeSeededPresets = allPresets
+        .filter(p => p && p.id && !deletedPresetIds.has(p.id))
+        .map(p => {
+          const prev = currentById.get(p.id);
+          if (prev && prev.is_deleted) {
+            return { ...p, is_deleted: true, deleted_at: prev.deleted_at || null, updated_at: prev.updated_at || p.updated_at };
+          }
+          return p;
+        });
       // Cleanly remove all old mock teacher projects to prevent unwanted games from cluttering community
       const userProjects = currentProjects.filter(p =>
         !defaultIds.includes(p.id) &&
+        !deletedPresetIds.has(p.id) &&
         !p.id.startsWith('proj-demo-old') &&
         !oldMockTeacherIds.includes(p.teacher_id)
       );
-      const mergedProjects = [...allPresets, ...userProjects].map(p => this.normalizeProjectMeta(p));
+      const mergedProjects = [...activeSeededPresets, ...userProjects].map(p => this.normalizeProjectMeta(p));
       localStorage.setItem('lotus_projects', JSON.stringify(mergedProjects));
       localStorage.setItem('lotus_seeded_project_ids', JSON.stringify(defaultIds));
       localStorage.setItem('lotus_seed_version', LOTUS_SEED_VERSION);
@@ -1858,8 +1902,10 @@ class LocalDatabase {
     const all = this.getAllProjects();
     const proj = all.find(p => p.id === projectId);
     if (proj) {
+      const now = new Date().toISOString();
       proj.is_deleted = true;
-      proj.deleted_at = new Date().toISOString();
+      proj.deleted_at = now;
+      proj.updated_at = now;
       this.saveAllProjects(all);
       this.syncProjectToCloud(proj);
       return true;
@@ -1871,6 +1917,7 @@ class LocalDatabase {
     const all = this.getAllProjects();
     const proj = all.find(p => p.id === projectId);
     if (proj) {
+      this.unmarkDeletedPresetIds(projectId);
       proj.is_deleted = false;
       proj.deleted_at = null;
       proj.updated_at = new Date().toISOString();
@@ -1882,14 +1929,23 @@ class LocalDatabase {
   }
 
   permanentDeleteProject(projectId) {
+    if (!projectId) return false;
+    this.markDeletedPresetIds(projectId);
     const all = this.getAllProjects().filter(p => p.id !== projectId);
     this.saveAllProjects(all);
+    this.syncDeleteFromCloud(projectId);
     return true;
   }
 
   emptyRecycleBin(teacherId) {
-    const all = this.getAllProjects().filter(p => !(p.teacher_id === teacherId && p.is_deleted));
-    this.saveAllProjects(all);
+    const all = this.getAllProjects();
+    const removedIds = all
+      .filter(p => p.teacher_id === teacherId && p.is_deleted)
+      .map(p => p.id);
+    this.markDeletedPresetIds(removedIds);
+    const remaining = all.filter(p => !(p.teacher_id === teacherId && p.is_deleted));
+    this.saveAllProjects(remaining);
+    removedIds.forEach(id => this.syncDeleteFromCloud(id));
     return true;
   }
 
@@ -2160,23 +2216,37 @@ class LocalDatabase {
       const { data, error } = await sb.from('projects').select('*').order('updated_at', { ascending: false });
       if (!error && Array.isArray(data)) {
         const cloudProjects = data.map(cp => this.normalizeProjectMeta(cp));
-        
-        // Merge cloud projects with built-in presets (Meihua 1-60, Skeleton 3D, and Initial Projects)
-        // Cloud projects override presets with matching id, but presets not in cloud are strictly preserved
-        const allPresets = [
-          ...INITIAL_PROJECTS,
-          SKELETON_PROJECT,
-          ...(typeof generateMeihuaPresets === 'function' ? generateMeihuaPresets() : [])
-        ];
-        
+        const localProjects = this.getAllProjects();
+        const deletedPresetIds = this.getDeletedPresetIds();
+        const allPresets = this._getAllPresetProjects();
+
+        const getProjTs = (p) => {
+          if (!p) return 0;
+          const raw = p.deleted_at || p.updated_at || p.created_at || '';
+          const t = Date.parse(raw);
+          return Number.isFinite(t) ? t : 0;
+        };
+
         const mergedMap = new Map();
-        // 1. Seed with built-in presets
+        // 1. Seed with built-in presets (excluding permanently deleted presets)
         allPresets.forEach(p => {
-          if (p && p.id) mergedMap.set(p.id, this.normalizeProjectMeta(p));
+          if (p && p.id && !deletedPresetIds.has(p.id)) {
+            mergedMap.set(p.id, this.normalizeProjectMeta(p));
+          }
         });
-        // 2. Overlay cloud projects
+        // 2. Preserve local projects and local Recycle Bin / edit state
+        localProjects.forEach(lp => {
+          if (lp && lp.id && !deletedPresetIds.has(lp.id)) {
+            mergedMap.set(lp.id, lp);
+          }
+        });
+        // 3. Overlay cloud projects when new or at least as recent as local copy
         cloudProjects.forEach(cp => {
-          if (cp && cp.id) mergedMap.set(cp.id, cp);
+          if (!cp || !cp.id || deletedPresetIds.has(cp.id)) return;
+          const existingLocal = localProjects.find(lp => lp && lp.id === cp.id);
+          if (!existingLocal || getProjTs(cp) >= getProjTs(existingLocal)) {
+            mergedMap.set(cp.id, cp);
+          }
         });
         
         const mergedList = Array.from(mergedMap.values());

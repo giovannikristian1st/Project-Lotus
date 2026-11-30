@@ -3965,7 +3965,8 @@
       }
 
       showView('view-dashboard');
-      switchDashboardTab(state.dashboardTab === 'recycle' ? 'recycle' : 'projects', false);
+      const dashSubTabs = ['projects', 'recycle', 'assignments', 'classrooms'];
+      switchDashboardTab(dashSubTabs.includes(state.dashboardTab) ? state.dashboardTab : 'projects', false);
     }
 
     // -------------------------------------------------------------------------
@@ -6801,6 +6802,7 @@
 
     function closeDeleteModal() {
       document.getElementById('modal-delete-confirm').classList.add('hidden');
+      selectedProjectIdForAction = null;
     }
 
     function confirmDeleteProject() {
@@ -8648,7 +8650,16 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       const raw = (window.location.hash || '').replace(/^#/, '');
       const hashParams = new URLSearchParams(raw);
       const searchParams = new URLSearchParams(window.location.search);
-      let requestedTab = hashParams.get('tab') || searchParams.get('tab') || 'home';
+      const viewParam = hashParams.get('view') || searchParams.get('view') || '';
+      const rawTab = hashParams.get('tab') || searchParams.get('tab') || 'home';
+      const dashSubTabs = ['projects', 'recycle', 'assignments', 'classrooms'];
+      let requestedTab = rawTab;
+      let requestedDashSubTab = null;
+
+      if (viewParam === 'view-dashboard' || dashSubTabs.includes(rawTab)) {
+        requestedTab = 'dashboard';
+        if (dashSubTabs.includes(rawTab)) requestedDashSubTab = rawTab;
+      }
       const pinParam = hashParams.get('pin') || searchParams.get('pin') || '';
 
       const teacher = LotusDB.getCurrentTeacherStrict();
@@ -8659,6 +8670,9 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
 
       updatePortalAuthNav();
       switchPortalTab(requestedTab, false);
+      if (requestedDashSubTab && teacher && typeof switchDashboardTab === 'function') {
+        switchDashboardTab(requestedDashSubTab, false);
+      }
 
       if (pinParam) {
         const pinInput = document.getElementById('home-pin-input');
@@ -9722,6 +9736,7 @@ const PORTAL_TEMPLATES = GAME_TEMPLATES_CONFIG;
       }
       localStorage.removeItem('lotus_projects');
       localStorage.removeItem('lotus_seeded_project_ids');
+      localStorage.removeItem('lotus_deleted_preset_ids');
       localStorage.removeItem('lotus_seed_version');
       localStorage.removeItem('lotus_active_navigation');
       LotusDB.initStorage().then(() => {
